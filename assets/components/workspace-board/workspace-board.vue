@@ -406,6 +406,32 @@ export default {
       return this.$el;
     },
 
+    // What the user does not see now is not given to the agent: the board's
+    // bar under a widget opened in a panel, the widgets while the screen is
+    // arranged — kept drawn, hidden, so they keep their state (zone-tiling).
+    isAgentChildShown(child) {
+      if (this.openedZone && this.$refs.bar?.contains(child.el)) {
+        return false;
+      }
+
+      return !(this.editing && this.inZoneContent(child.el));
+    },
+
+    // A widget pointed at while the screen is arranged: arranging is done, as
+    // the user would leave it to see the widgets again.
+    async revealAgentChild(child) {
+      if (this.editing && this.inZoneContent(child.el)) {
+        this.editing = false;
+        await this.$nextTick();
+      }
+    },
+
+    inZoneContent(el) {
+      const content = el?.closest('.zone-tiling--content');
+
+      return Boolean(content && this.$el.contains(content));
+    },
+
     getAgentActions() {
       return {
         widgets: () => {
