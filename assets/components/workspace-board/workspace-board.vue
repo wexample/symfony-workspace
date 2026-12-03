@@ -8,6 +8,7 @@ import DynamicForm from '@wexample/symfony-design-system/components/form/dynamic
 import ZoneHeadActions from '@wexample/symfony-design-system/components/zone-head-actions/zone-head-actions.vue';
 import { flash } from '@wexample/symfony-design-system/js/Helper/FlashHelper';
 import { loadIntoTarget, TARGET_PANEL } from '@wexample/symfony-design-system/js/Helper/TargetHelper';
+import { promiseAllSettledWithin, promiseIsLike } from '@wexample/js-helpers/Helper/Promise';
 
 // From how many widgets the choice of one is narrowed by typing.
 const PICKER_FILTER_FROM = 8;
@@ -15,6 +16,10 @@ const PICKER_FILTER_FROM = 8;
 // How long the arrangement settles before it is kept: a seam dragged is one
 // change, not one per pixel.
 const SAVE_DELAY_MS = 600;
+
+// How long an event is waited for once taken, while the widgets that took it
+// finish what it asked of them — a slot to load.
+const WORKSPACE_TAKEN_TIMEOUT_MS = 8000;
 
 // The event a page sends the board to speak to its widgets, and the one it
 // hears them on: `detail` is `{ type, detail }`.
@@ -752,8 +757,9 @@ export default {
 
     // Told to the widgets listening, then to the page; taken by none of
     // them and told to `open`, the widget opened by it in a panel. Whether a
-    // widget took it.
-    emit(type, detail, { open = false, apart = false } = {}) {
+    // widget took it — once those that took it have done what it asked of
+    // them (`tell`), or have been waited for long enough.
+    async emit(type, detail, { open = false, apart = false } = {}) {
       // Wanted apart: the widget opened by it, whatever the zones show.
       if (apart && this.widgets.some((item) => (item.opens ?? []).includes(type))) {
         this.openPanel(type, detail);
@@ -761,7 +767,7 @@ export default {
         return true;
       }
 
-      const taken = this.tell(type, detail);
+      const { taken, pending } = this.tell(type, detail);
 
       this.$el?.dispatchEvent(new CustomEvent(WORKSPACE_EVENT, {
         bubbles: true,
@@ -772,23 +778,34 @@ export default {
         this.openPanel(type, detail);
       }
 
+      await promiseAllSettledWithin(pending, WORKSPACE_TAKEN_TIMEOUT_MS);
+
       return taken;
     },
 
-    // Told to the widgets listening: taken when one of them shows it (`true`),
-    // the zones that did flashed.
+    // Told to the widgets listening: taken when one of them shows it —
+    // answering `true`, or a promise kept once it has done what it was told,
+    // a slot loaded —, the zones that did flashed. Whether one took it, and
+    // what is still being done.
     tell(type, detail) {
       const zones = [];
+      const pending = [];
 
       (this.listeners.get(type) ?? []).forEach((listener) => {
-        if (listener(detail) === true) {
+        const answer = listener(detail);
+
+        if (answer === true || promiseIsLike(answer)) {
           zones.push(this.listenerZones.get(listener) ?? null);
+        }
+
+        if (promiseIsLike(answer)) {
+          pending.push(answer);
         }
       });
 
       this.flashZones(zones.filter(Boolean));
 
-      return zones.length > 0;
+      return { taken: zones.length > 0, pending };
     },
 
     // Once they have drawn what they took: a zone of the board, not one
