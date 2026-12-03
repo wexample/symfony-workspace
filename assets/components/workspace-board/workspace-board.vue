@@ -389,8 +389,8 @@ export default {
     },
 
     // What an agent reads (`workspace-board.ai.yml`): the zones and the
-    // widget each shows, the arrangements; what this board is for, the
-    // page's (`agentDescription`).
+    // widget each shows, the arrangements; what this board is for, a
+    // contract of the page's extending it (`agentContract`).
     getAgentLabel() {
       return this.layoutKey;
     },
