@@ -6,6 +6,7 @@
 {%- endblock -%}
 
 {%- block vue_require -%}
+    {{- vue_require(render_pass, '@WexampleSymfonyDesignSystemBundle/components/button') -}}
     {{- vue_require(render_pass, '@WexampleSymfonyDesignSystemBundle/components/zone-tiling') -}}
     {{- vue_require(render_pass, '@WexampleSymfonyDesignSystemBundle/components/choice-list') -}}
     {{- vue_require(render_pass, '@WexampleSymfonyDesignSystemBundle/components/button-menu') -}}
@@ -45,14 +46,14 @@
                         <div class="block--title">
                             <span v-if="widgetsByName[zone.widget].icon" class="block--title-leading" v-html="renderIcon(widgetsByName[zone.widget].icon)"></span>
                             <span class="block--title-label">[[ t('zone.settings_of', { '%widget%': widgetsByName[zone.widget].label }) ]]</span>
-                            <button
-                                    type="button"
-                                    class="action-icon block--title-trailing"
-                                    :aria-label="t('zone.settings_close')"
-                                    :data-tooltip="t('zone.settings_close')"
+                            <ds-button
+                                    icon-only
+                                    shape="action"
+                                    icon="ph:bold/x"
+                                    :label="t('zone.settings_close')"
+                                    extra-class="block--title-trailing"
                                     @click="closeSettings(zone)"
-                                    v-html="renderIcon('ph:bold/x')"
-                            ></button>
+                            ></ds-button>
                         </div>
                         <div class="block--body">
                             <dynamic-form
@@ -79,14 +80,13 @@
                         an icon in the widget's head — its `data-zone-head-actions`
                         —, else in a bar of its own over it. -#}
                     <zone-head-actions v-if="configurableZone(zone) && widgetComponent(zone.widget)" :page="false">
-                        <button
-                                type="button"
-                                class="action-icon"
-                                :aria-label="t('zone.settings')"
-                                :data-tooltip="t('zone.settings')"
+                        <ds-button
+                                icon-only
+                                shape="action"
+                                icon="ph:bold/sliders"
+                                :label="t('zone.settings')"
                                 @click="openSettings(zone)"
-                                v-html="renderIcon('ph:bold/sliders')"
-                        ></button>
+                        ></ds-button>
                     </zone-head-actions>
                     <component
                             v-if="widgetComponent(zone.widget)"
@@ -178,16 +178,15 @@
                 ></a>
                 {#- Arranging the board, at hand; the page's own actions
                     (`menu`) in a menu after it, but while arranged. -#}
-                <button
+                <ds-button
                         v-else-if="!openedZone"
-                        type="button"
-                        class="action-icon"
-                        :aria-pressed="editing ? 'true' : 'false'"
-                        :aria-label="editLabel"
-                        :data-tooltip="editLabel"
+                        icon-only
+                        shape="action"
+                        :icon="editing ? 'ph:bold/check' : 'ph:bold/layout'"
+                        :label="t('edit.start')"
+                        :pressed="editing"
                         @click="editing = !editing"
-                        v-html="editIconHtml"
-                ></button>
+                ></ds-button>
                 <button-menu
                         v-if="!soloZone && !openedZone && !editing && menu.length"
                         icon="ph:bold/dots-three-vertical"

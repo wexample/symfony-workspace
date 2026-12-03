@@ -9,6 +9,7 @@ import ZoneHeadActions from '@wexample/symfony-design-system/components/zone-hea
 import { flash } from '@wexample/symfony-design-system/js/Helper/FlashHelper';
 import { loadIntoTarget, TARGET_PANEL } from '@wexample/symfony-design-system/js/Helper/TargetHelper';
 import { promiseAllSettledWithin, promiseIsLike } from '@wexample/js-helpers/Helper/Promise';
+import DsButton from '@wexample/symfony-design-system/components/button/button.vue';
 
 // From how many widgets the choice of one is narrowed by typing.
 const PICKER_FILTER_FROM = 8;
@@ -85,6 +86,7 @@ export default {
   mixins: [AbstractDesignSystemVueMixin],
 
   components: {
+    DsButton,
     ButtonMenu,
     ChoiceList,
     DynamicForm,
@@ -237,14 +239,6 @@ export default {
     // Arranging the board, then the page's own actions.
     boardMenuItems() {
       return this.menu;
-    },
-
-    editLabel() {
-      return this.t(this.editing ? 'edit.done' : 'edit.start');
-    },
-
-    editIconHtml() {
-      return this.renderIcon(this.editing ? 'ph:bold/check' : 'ph:bold/layout');
     },
 
     // The widgets as the choice list reads them, by their name.
