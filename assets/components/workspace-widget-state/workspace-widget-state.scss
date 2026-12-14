@@ -1,0 +1,11 @@
+// Waiting, in the middle of the widget: all of its frame — a zone sized by
+// the reader — or, in one sized by its content, room for a few lines, so the
+// zone keeps its size when the content comes.
+.workspace-widget-state--waiting {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: var(--size-4);
+}

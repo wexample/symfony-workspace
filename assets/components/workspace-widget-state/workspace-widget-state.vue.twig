@@ -1,0 +1,13 @@
+{%- extends '@WexampleSymfonyDesignSystemBundle/components/_abstract/vue/vue.vue.twig' -%}
+
+{%- block vue_require -%}
+    {{- vue_require(render_pass, '@WexampleSymfonyDesignSystemBundle/components/empty') -}}
+    {{- vue_require(render_pass, '@WexampleSymfonyDesignSystemBundle/components/spinner') -}}
+{%- endblock -%}
+
+{%- block vue_body -%}
+    <div v-if="loading" class="workspace-widget-state workspace-widget-state--waiting">
+        <spinner size="md" align="center" :label="label"></spinner>
+    </div>
+    <ds-empty v-else-if="message" :message="message" extra-class="workspace-widget-state"></ds-empty>
+{%- endblock -%}
