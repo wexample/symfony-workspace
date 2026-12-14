@@ -31,7 +31,9 @@
 // arrangements leave, its content standing at its end: a page's own bar
 // asking for the whole of it (`flex: 1`) spreads over it — the width of a
 // chart at its start, the search at its end —, any other stays at the end.
-.workspace-board--bar-end {
+// Said through the bar: a group of a compact toolbar keeps its width
+// otherwise (shapes/toolbar).
+.toolbar.workspace-board--bar > .workspace-board--bar-end {
   display: flex;
   flex: 1 1 auto;
   align-items: center;
