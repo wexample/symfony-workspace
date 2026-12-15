@@ -98,7 +98,9 @@ class WorkspaceExtension extends AbstractExtension
                 ? $this->urlGenerator->generate('workspace_layout_'.WorkspaceLayoutController::ROUTE_SAVE)
                 : null,
             // The arrangements the page keeps — the one shown among them —,
-            // and where they are made, chosen and renamed.
+            // and where they are made, chosen and renamed; none offered when
+            // the page wants one alone (`arrangements: false`).
+            'arrangements' => $options['arrangements'] ?? true,
             'layouts' => $signedIn ? $this->layoutService->describeAll($layoutKey, $subjectType, $subjectId) : [],
             'layoutId' => $current ? (string) $current->getId() : null,
             'layoutUrls' => $signedIn ? [

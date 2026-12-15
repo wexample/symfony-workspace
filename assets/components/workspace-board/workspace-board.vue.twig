@@ -133,7 +133,7 @@
                     :pressed="chromeHidden"
                     @click="setChromeHidden(!chromeHidden)"
             ></ds-button>
-            <div v-if="layoutUrls && !soloZone" class="toolbar--group workspace-board--bar-start">
+            <div v-if="layoutUrls && arrangements && !soloZone" class="toolbar--group workspace-board--bar-start">
                 {#- An arrangement named in place: made, or the one shown renamed. -#}
                 <form v-if="naming" class="form--input-group workspace-board--naming" @submit.prevent="submitNaming">
                     <input

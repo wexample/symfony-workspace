@@ -119,6 +119,12 @@ export default {
       type: Object,
       default: null
     },
+    // Several arrangements kept by name, picked in its bar; off, the page's
+    // one alone, nothing to pick.
+    arrangements: {
+      type: Boolean,
+      default: true
+    },
     // [{ name, label, description, icon, view, sizing, settingsForm }]:
     // `sizing`, how a widget sizes its zone itself
     // (WorkspaceWidgetSizingInterface); `settingsForm`, the form of its own
