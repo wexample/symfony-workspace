@@ -10,7 +10,9 @@ use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 use Wexample\SymfonyHelpers\Entity\Interfaces\UserEntityInterface;
 use Wexample\SymfonyWorkspace\Controller\WorkspaceLayoutController;
+use Wexample\SymfonyWorkspace\Controller\WorkspaceSubjectStateController;
 use Wexample\SymfonyWorkspace\Service\WorkspaceLayoutService;
+use Wexample\SymfonyWorkspace\Service\WorkspaceSubjectStateService;
 use Wexample\SymfonyWorkspace\Service\WorkspaceWidgetRegistry;
 
 /**
@@ -41,6 +43,7 @@ class WorkspaceExtension extends AbstractExtension
         private readonly RequestStack $requestStack,
         private readonly WorkspaceWidgetRegistry $widgetRegistry,
         private readonly WorkspaceLayoutService $layoutService,
+        private readonly WorkspaceSubjectStateService $subjectStates,
         private readonly Security $security,
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly CsrfTokenManagerInterface $csrfTokenManager,
@@ -97,6 +100,15 @@ class WorkspaceExtension extends AbstractExtension
                 'select' => $this->urlGenerator->generate('workspace_layout_'.WorkspaceLayoutController::ROUTE_SELECT),
                 'rename' => $this->urlGenerator->generate('workspace_layout_'.WorkspaceLayoutController::ROUTE_RENAME),
             ] : null,
+            // What its widgets keep of the record it is about, whatever the
+            // arrangement — a chart's view and drawings —, by name, and
+            // where it is kept (WorkspaceSubjectState).
+            'states' => $signedIn && isset($subject['entityName'], $subject['id'])
+                ? (object) $this->subjectStates->findAll($subject['entityName'], (string) $subject['id'])
+                : (object) [],
+            'stateUrl' => $signedIn && isset($subject['entityName'], $subject['id'])
+                ? $this->urlGenerator->generate('workspace_subject_state_'.WorkspaceSubjectStateController::ROUTE_SAVE)
+                : null,
             'saveToken' => $signedIn
                 ? $this->csrfTokenManager->getToken(WorkspaceLayoutController::CSRF_TOKEN_ID)->getValue()
                 : null,

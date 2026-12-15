@@ -158,6 +158,18 @@ export default {
       type: String,
       default: null
     },
+    // What its widgets keep of the record it is about, whatever the
+    // arrangement — a chart's view and drawings —, by the name each keeps it
+    // under (WorkspaceSubjectState); where it is kept, for a signed-in
+    // account. A visitor's is kept in their ui state.
+    states: {
+      type: Object,
+      default: () => ({})
+    },
+    stateUrl: {
+      type: String,
+      default: null
+    },
     flush: {
       type: Boolean,
       default: false
@@ -301,6 +313,10 @@ export default {
     this.openedEvent = this.opened?.type ? { type: this.opened.type, detail: this.opened.detail } : null;
     this.definitions = {};
     this.saveTimer = null;
+    // What the widgets keep of the subject as they last said it, and the
+    // keeping of each under way: a widget mounted again reads its own last.
+    this.subjectStates = { ...(this.states ?? {}) };
+    this.stateTimers = new Map();
     // What a widget is handed to speak through: the board's words, not the
     // board itself.
     this.api = Object.freeze({
@@ -309,7 +325,12 @@ export default {
       on: (type, listener) => this.on(type, listener),
       updateConfig: (zoneId, config) => this.updateZone(zoneId, { config }),
       // What the bar holds, kept with the arrangement.
-      updateValues: (values) => this.onValuesChange(values)
+      updateValues: (values) => this.onValuesChange(values),
+      // What a widget keeps of the record the board is about, by a name of
+      // its own — `chart:<market>` —, whatever the arrangement: read as it
+      // was last said, kept once it settles (`saveState`, null forgetting it).
+      state: (key) => this.subjectState(key),
+      saveState: (key, value) => this.saveSubjectState(key, value)
     });
   },
 
@@ -335,6 +356,8 @@ export default {
     document.removeEventListener(WORKSPACE_EVENT, this.onOtherBoardEvent);
     this.app.services.liveUpdates?.disconnectOwner(this);
     window.clearTimeout(this.saveTimer);
+    // What was said and not kept yet, kept now: the page is left.
+    [...this.stateTimers.keys()].forEach((key) => this.keepSubjectState(key));
   },
 
   methods: {
@@ -344,6 +367,55 @@ export default {
 
     renderIcon(name) {
       return name ? this.app.getServiceOrFail('icon').icon(name) : '';
+    },
+
+    subjectState(key) {
+      if (!(key in this.subjectStates) && !this.stateUrl && this.subject) {
+        this.subjectStates[key] = uiStateGet(this.app, this.subjectStateKey(key), null);
+      }
+
+      return this.subjectStates[key] ?? null;
+    },
+
+    // Kept a moment after the last change — a chart zoomed with the wheel
+    // says so at every notch —, one keeping per name.
+    saveSubjectState(key, value) {
+      this.subjectStates[key] = value;
+
+      if (!this.subject) {
+        return;
+      }
+
+      window.clearTimeout(this.stateTimers.get(key));
+      this.stateTimers.set(key, window.setTimeout(() => this.keepSubjectState(key), 800));
+    },
+
+    keepSubjectState(key) {
+      window.clearTimeout(this.stateTimers.get(key));
+      this.stateTimers.delete(key);
+      const value = this.subjectStates[key] ?? null;
+
+      if (!this.stateUrl) {
+        uiStateSet(this.app, this.subjectStateKey(key), value);
+
+        return;
+      }
+
+      const body = JSON.stringify({ subjectType: this.subject.entityName, subjectId: this.subject.id, key, value });
+
+      void fetch(this.stateUrl, {
+        method: 'POST',
+        // Sent even as the page is left, as far as the browser carries it.
+        keepalive: body.length < 60000,
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': this.saveToken ?? '' },
+        body
+      }).catch(() => {
+        // Kept on screen; the next change tries again.
+      });
+    },
+
+    subjectStateKey(key) {
+      return ['ui.workspace.state', this.subject.entityName, this.subject.id, key].join('.');
     },
 
     stateKey() {
