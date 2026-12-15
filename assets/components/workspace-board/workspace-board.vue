@@ -111,6 +111,13 @@ export default {
       type: Object,
       default: null
     },
+    // { entityName, id }: what its widgets' states are kept under — the
+    // subject, unless the page names another: a record's lineage, its
+    // versions sharing one view.
+    stateSubject: {
+      type: Object,
+      default: null
+    },
     // [{ name, label, description, icon, view, sizing, settingsForm }]:
     // `sizing`, how a widget sizes its zone itself
     // (WorkspaceWidgetSizingInterface); `settingsForm`, the form of its own
@@ -370,7 +377,7 @@ export default {
     },
 
     subjectState(key) {
-      if (!(key in this.subjectStates) && !this.stateUrl && this.subject) {
+      if (!(key in this.subjectStates) && !this.stateUrl && this.keptStateSubject()) {
         this.subjectStates[key] = uiStateGet(this.app, this.subjectStateKey(key), null);
       }
 
@@ -382,7 +389,7 @@ export default {
     saveSubjectState(key, value) {
       this.subjectStates[key] = value;
 
-      if (!this.subject) {
+      if (!this.keptStateSubject()) {
         return;
       }
 
@@ -401,7 +408,8 @@ export default {
         return;
       }
 
-      const body = JSON.stringify({ subjectType: this.subject.entityName, subjectId: this.subject.id, key, value });
+      const kept = this.keptStateSubject();
+      const body = JSON.stringify({ subjectType: kept.entityName, subjectId: kept.id, key, value });
 
       void fetch(this.stateUrl, {
         method: 'POST',
@@ -415,7 +423,13 @@ export default {
     },
 
     subjectStateKey(key) {
-      return ['ui.workspace.state', this.subject.entityName, this.subject.id, key].join('.');
+      const kept = this.keptStateSubject();
+
+      return ['ui.workspace.state', kept.entityName, kept.id, key].join('.');
+    },
+
+    keptStateSubject() {
+      return this.stateSubject ?? this.subject;
     },
 
     stateKey() {

@@ -24,7 +24,8 @@ use Wexample\SymfonyWorkspace\Service\WorkspaceWidgetRegistry;
  *
  * `layoutSubject` keeps the arrangement under something else than the
  * subject — `{ entityName: 'scenario_lineage', id: scenario.lineage }`: one
- * arrangement for every version of a record.
+ * arrangement for every version of a record. `stateSubject` does the same
+ * for what its widgets keep of it — a chart's view, its drawings.
  *
  * The board requires the vues of the widgets it is handed, so a widget it
  * offers is one it can draw.
@@ -74,11 +75,16 @@ class WorkspaceExtension extends AbstractExtension
         $subjectId = isset($layoutSubject['id']) ? (string) $layoutSubject['id'] : null;
         $signedIn = $this->security->getUser() instanceof UserEntityInterface;
         $current = $this->layoutService->findCurrent($layoutKey, $subjectType, $subjectId);
+        // What its widgets' states are kept under, when it is not the
+        // subject: a record's lineage, its versions sharing one view.
+        $stateSubject = $options['stateSubject'] ?? $subject;
+        $keepsStates = $signedIn && isset($stateSubject['entityName'], $stateSubject['id']);
 
         return [
             'layoutKey' => $layoutKey,
             'subject' => $subject,
             'layoutSubject' => $layoutSubject,
+            'stateSubject' => $stateSubject,
             'widgets' => $this->widgetRegistry->describe(
                 $this->widgetRegistry->getWidgets($options['widgets'] ?? null)
             ),
@@ -103,10 +109,10 @@ class WorkspaceExtension extends AbstractExtension
             // What its widgets keep of the record it is about, whatever the
             // arrangement — a chart's view and drawings —, by name, and
             // where it is kept (WorkspaceSubjectState).
-            'states' => $signedIn && isset($subject['entityName'], $subject['id'])
-                ? (object) $this->subjectStates->findAll($subject['entityName'], (string) $subject['id'])
+            'states' => $keepsStates
+                ? (object) $this->subjectStates->findAll($stateSubject['entityName'], (string) $stateSubject['id'])
                 : (object) [],
-            'stateUrl' => $signedIn && isset($subject['entityName'], $subject['id'])
+            'stateUrl' => $keepsStates
                 ? $this->urlGenerator->generate('workspace_subject_state_'.WorkspaceSubjectStateController::ROUTE_SAVE)
                 : null,
             'saveToken' => $signedIn
