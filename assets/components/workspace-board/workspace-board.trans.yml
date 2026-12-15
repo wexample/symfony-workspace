@@ -1,4 +1,7 @@
 en:
+  chrome:
+    hide: "Hide the page's header and footer"
+    show: "Show the page's header and footer"
   zone:
     open_window: "Open in a new window"
     back: "Back to the board"
@@ -25,6 +28,9 @@ en:
     save: "Save"
 
 fr:
+  chrome:
+    hide: "Masquer l'en-tête et le pied de page"
+    show: "Afficher l'en-tête et le pied de page"
   zone:
     open_window: "Ouvrir dans une nouvelle fenêtre"
     back: "Retour au tableau"

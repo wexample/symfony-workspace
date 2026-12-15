@@ -7,6 +7,7 @@ import ButtonMenu from '@wexample/symfony-design-system/components/button-menu/b
 import DynamicForm from '@wexample/symfony-design-system/components/form/dynamic-form/dynamic-form.vue';
 import ZoneHeadActions from '@wexample/symfony-design-system/components/zone-head-actions/zone-head-actions.vue';
 import { flash } from '@wexample/symfony-design-system/js/Helper/FlashHelper';
+import { layoutChromeHide } from '@wexample/symfony-design-system/js/Helper/LayoutChromeHelper';
 import { loadIntoTarget, TARGET_PANEL } from '@wexample/symfony-design-system/js/Helper/TargetHelper';
 import { promiseAllSettledWithin, promiseIsLike } from '@wexample/js-helpers/Helper/Promise';
 import DsButton from '@wexample/symfony-design-system/components/button/button.vue';
@@ -220,6 +221,9 @@ export default {
 
   data() {
     return {
+      // The page's header and footer put away, the board taking their room:
+      // kept for every board of its kind (`ui.workspace.chrome.<layoutKey>`).
+      chromeHidden: false,
       // What is kept: `{ tree, values }` — the arrangement, and what the bar
       // holds. An arrangement kept before the bar was is the tree alone.
       ...this.readKept(this.saveUrl ? this.layout : uiStateGet(this.app, this.stateKey(), this.layout)),
@@ -345,6 +349,7 @@ export default {
     this.runWhenAppReady(() => {
       this.widgetsReady = true;
     });
+    this.setChromeHidden(uiStateGet(this.app, this.chromeStateKey(), false), false);
     this.$el.addEventListener(WORKSPACE_EMIT_EVENT, this.onPageEmit);
     document.addEventListener(WORKSPACE_EVENT, this.onOtherBoardEvent);
 
@@ -359,6 +364,7 @@ export default {
   },
 
   beforeUnmount() {
+    layoutChromeHide(false);
     this.$el.removeEventListener(WORKSPACE_EMIT_EVENT, this.onPageEmit);
     document.removeEventListener(WORKSPACE_EVENT, this.onOtherBoardEvent);
     this.app.services.liveUpdates?.disconnectOwner(this);
@@ -368,6 +374,20 @@ export default {
   },
 
   methods: {
+    chromeStateKey() {
+      return `ui.workspace.chrome.${this.layoutKey}`;
+    },
+
+    // The page's header and footer put away or shown again, and kept so.
+    setChromeHidden(hidden, keep = true) {
+      this.chromeHidden = Boolean(hidden);
+      layoutChromeHide(this.chromeHidden);
+
+      if (keep) {
+        uiStateSet(this.app, this.chromeStateKey(), this.chromeHidden);
+      }
+    },
+
     t(key, args) {
       return this.trans(`${DOMAIN}${key}`, args);
     },

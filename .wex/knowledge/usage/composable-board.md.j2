@@ -27,6 +27,8 @@ A widget with settings (`WorkspaceWidgetSettingsInterface::getSettingsForm()`, a
 
 The board's bar holds, after its « Edit the layout », the page's own (`toolbar: { view }` of `workspace_board()`): what all its widgets share, chosen once — a record they all show. Its vue receives `values`, `subject`, `context` and `workspace`, and keeps what it holds with `workspace.updateValues(values)`; every widget reads it as its `scope`. It is kept with the arrangement: what is saved is `{ tree, values }` (an arrangement kept as the tree alone is still read).
 
+Its first icon, a chevron, puts the page's header and footer away — the board taking the whole window — and shows them again (`layoutChromeHide()`, the design system's `layout--chrome-hidden`); kept for every board of its kind (`ui.workspace.chrome.<layoutKey>`), let go when the board is.
+
 ## Events
 
 Widgets speak through the board. Every event is told on the board's element as `workspace:event` (`{ layoutKey, type, detail }`), and the page speaks to the widgets by dispatching `workspace:emit` (`{ type, detail }`) on it. With `live`, what the server publishes about the subject reaches them as `live`. The board also tells `layout` when the arrangement changes.

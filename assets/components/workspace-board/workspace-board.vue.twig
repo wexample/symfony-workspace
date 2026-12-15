@@ -120,6 +120,19 @@
             it. Kept drawn all the same: the page's own bar may give the
             widgets what they share (the session). -#}
         <div v-show="!openedZone" ref="bar" class="toolbar toolbar--compact workspace-board--bar">
+            {#- First, the page's header and footer put away — the board
+                taking the whole window — or shown again: a chevron up, then
+                down. Not in a window of its own: it has neither. -#}
+            <ds-button
+                    v-if="!soloZone"
+                    icon-only
+                    shape="action"
+                    class="workspace-board--chrome"
+                    :icon="chromeHidden ? 'ph:bold/caret-down' : 'ph:bold/caret-up'"
+                    :label="t(chromeHidden ? 'chrome.show' : 'chrome.hide')"
+                    :pressed="chromeHidden"
+                    @click="setChromeHidden(!chromeHidden)"
+            ></ds-button>
             <div v-if="layoutUrls && !soloZone" class="toolbar--group workspace-board--bar-start">
                 {#- An arrangement named in place: made, or the one shown renamed. -#}
                 <form v-if="naming" class="form--input-group workspace-board--naming" @submit.prevent="submitNaming">
