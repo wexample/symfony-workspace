@@ -50,6 +50,9 @@
 // (`zone--head`) read the same room.
 .workspace-board--widget {
   --zone-padding: var(--space-2);
+  // What covers the widget whole — its waiting (workspace-widget-state) —
+  // is laid against this frame, whatever the widget's own markup.
+  position: relative;
   display: flex;
   flex-direction: column;
 }

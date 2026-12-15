@@ -6,8 +6,12 @@
 {%- endblock -%}
 
 {%- block vue_body -%}
+    {#- Its room in the widget, and over the widget's whole frame the
+        spinner, in its middle. -#}
     <div v-if="loading" class="workspace-widget-state workspace-widget-state--waiting">
-        <spinner size="md" align="center" :label="label"></spinner>
+        <div class="workspace-widget-state--cover">
+            <spinner size="md" align="center" :label="label"></spinner>
+        </div>
     </div>
     <ds-empty v-else-if="message" :message="message" extra-class="workspace-widget-state"></ds-empty>
 {%- endblock -%}

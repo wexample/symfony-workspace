@@ -1,11 +1,18 @@
-// Waiting, in the middle of the widget: all of its frame — a zone sized by
-// the reader — or, in one sized by its content, room for a few lines, so the
-// zone keeps its size when the content comes.
+// Waiting: the spinner in the middle of the widget's whole frame
+// (`workspace-board--widget`), its head under it — whatever the widget's own
+// markup, which no widget has to stretch. The state itself keeps a few lines
+// of room in the widget, so a zone sized by its content keeps a size while it
+// waits.
 .workspace-widget-state--waiting {
+  min-height: var(--size-4);
+}
+
+.workspace-widget-state--cover {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   display: flex;
-  flex: 1 1 auto;
   align-items: center;
   justify-content: center;
-  height: 100%;
-  min-height: var(--size-4);
+  background: var(--surface-zone);
 }
