@@ -189,8 +189,9 @@ export default {
       default: false
     },
     // What the page does from the board's bar, beside arranging it — a
-    // download —, in a menu at its end: `[{ value, icon, label, url }]`, an
-    // item with a `url` going there.
+    // download, an action posted, a panel opened —, in a menu at its end:
+    // button-menu's items (`href`, `method`, `token`, `target`…), or
+    // `{ value, icon, label, url }`, an item with a `url` going there.
     menu: {
       type: Array,
       default: () => []

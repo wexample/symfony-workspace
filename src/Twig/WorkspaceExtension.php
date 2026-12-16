@@ -125,7 +125,8 @@ class WorkspaceExtension extends AbstractExtension
             // settings, from an icon in their zone.
             'configurable' => $options['configurable'] ?? true,
             // What the page does from the board's bar, in its menu:
-            // `[{ value, icon, label, url }]`.
+            // button-menu's items — a link, an action posted with its token,
+            // a panel opened —, or `{ value, icon, label, url }`.
             'menu' => $options['menu'] ?? [],
             'live' => $options['live'] ?? false,
             // What this board is for, said to an agent by a contract
