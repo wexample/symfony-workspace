@@ -128,6 +128,9 @@ class WorkspaceExtension extends AbstractExtension
             // button-menu's items — a link, an action posted with its token,
             // a panel opened —, or `{ value, icon, label, url }`.
             'menu' => $options['menu'] ?? [],
+            // The same, each an icon of its own in the bar: `[{ icon, label,
+            // pressed, href, target, method, token, confirm }]`.
+            'actions' => $options['actions'] ?? [],
             'live' => $options['live'] ?? false,
             // What this board is for, said to an agent by a contract
             // extending the board's — the scenario's editor, a pipeline's —:

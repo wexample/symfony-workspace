@@ -9,6 +9,7 @@ import ZoneHeadActions from '@wexample/symfony-design-system/components/zone-hea
 import { flash } from '@wexample/symfony-design-system/js/Helper/FlashHelper';
 import { layoutChromeHide } from '@wexample/symfony-design-system/js/Helper/LayoutChromeHelper';
 import { loadIntoTarget, TARGET_PANEL } from '@wexample/symfony-design-system/js/Helper/TargetHelper';
+import { actionItemRun } from '@wexample/symfony-design-system/js/Helper/ActionItemHelper';
 import { promiseAllSettledWithin, promiseIsLike } from '@wexample/js-helpers/Helper/Promise';
 import DsButton from '@wexample/symfony-design-system/components/button/button.vue';
 
@@ -193,6 +194,13 @@ export default {
     // button-menu's items (`href`, `method`, `token`, `target`…), or
     // `{ value, icon, label, url }`, an item with a `url` going there.
     menu: {
+      type: Array,
+      default: () => []
+    },
+    // What the page does from the board's bar, each an icon of its own
+    // before arranging it: `{ icon, label, pressed }` and what it does —
+    // `href`, `target`, `method`, `token`, `confirm` (ActionItemHelper).
+    actions: {
       type: Array,
       default: () => []
     },
@@ -820,6 +828,10 @@ export default {
 
       await this.saveNow();
       this.showLayout(await this.postLayout(this.layoutUrls.select, { id }));
+    },
+
+    runAction(action) {
+      actionItemRun(this.app, action);
     },
 
     onBoardMenu(item) {

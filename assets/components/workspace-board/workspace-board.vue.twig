@@ -178,6 +178,20 @@
                         :context="context"
                         :workspace="api"
                 ></component>
+                {#- What the page does from it — an action posted, a panel
+                    opened —, each an icon of its own, before arranging it. -#}
+                <template v-if="!soloZone && !openedZone && !editing">
+                    <ds-button
+                            v-for="action in actions"
+                            :key="action.label"
+                            icon-only
+                            :icon="action.icon"
+                            :label="action.label"
+                            :pressed="action.pressed ?? null"
+                            extra-class="button--flat button--compact"
+                            @click="runAction(action)"
+                    ></ds-button>
+                </template>
                 {#- Arranging the board, last: an icon, its words its tooltip.
                     A zone alone in its window leads back to the board; a
                     widget opened in a panel has the panel's close. -#}
