@@ -126,6 +126,12 @@ export default {
       type: Boolean,
       default: true
     },
+    // The density the board reads at — `fat`, `default`, `slim` (the design
+    // system's) —, whatever the page's; the page's when left null.
+    density: {
+      type: String,
+      default: null
+    },
     // [{ name, label, description, icon, view, sizing, settingsForm }]:
     // `sizing`, how a widget sizes its zone itself
     // (WorkspaceWidgetSizingInterface); `settingsForm`, the form of its own

@@ -110,7 +110,10 @@
 {%- endset -%}
 
 {%- block vue_body -%}
-    <div class="workspace-board">
+    {#- Read at a density of its own when the page says one (`density`): a
+        board packed tight in a roomier page (the design system's
+        `is-density-<name>`). -#}
+    <div class="workspace-board" :class="density ? `is-density-${density}` : null">
         {#- The bar over the whole board. Its start moves between the
             arrangements the page keeps; its end concerns this
             one: the page's own bar — what its widgets share —, then arranging

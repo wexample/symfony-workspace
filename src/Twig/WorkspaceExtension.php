@@ -27,6 +27,10 @@ use Wexample\SymfonyWorkspace\Service\WorkspaceWidgetRegistry;
  * arrangement for every version of a record. `stateSubject` does the same
  * for what its widgets keep of it — a chart's view, its drawings.
  *
+ * `density` sets the board at a density of its own — `slim` in a page read
+ * at the default —: everything it holds, its bar and its widgets, spends
+ * from that scale (the design system's `is-density-<name>`).
+ *
  * The board requires the vues of the widgets it is handed, so a widget it
  * offers is one it can draw.
  *
@@ -101,6 +105,9 @@ class WorkspaceExtension extends AbstractExtension
             // and where they are made, chosen and renamed; none offered when
             // the page wants one alone (`arrangements: false`).
             'arrangements' => $options['arrangements'] ?? true,
+            // The density the board reads at, whatever the page's (`density`:
+            // fat, default, slim); the page's when none is said.
+            'density' => $options['density'] ?? null,
             'layouts' => $signedIn ? $this->layoutService->describeAll($layoutKey, $subjectType, $subjectId) : [],
             'layoutId' => $current ? (string) $current->getId() : null,
             'layoutUrls' => $signedIn ? [
