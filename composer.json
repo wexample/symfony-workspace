@@ -1,6 +1,6 @@
 {
   "name": "wexample/symfony-workspace",
-  "version": "5.0.1",
+  "version": "5.0.2",
   "type": "library",
   "license": "MIT",
   "autoload": {
@@ -18,7 +18,7 @@
   "require": {
     "php": ">=8.5",
     "wexample/symfony-design-system": ">=63.0.0",
-    "wexample/symfony-helpers": ">=20.0.0"
+    "wexample/symfony-helpers": ">=20.1.0"
   },
   "extra": {
     "install": {
