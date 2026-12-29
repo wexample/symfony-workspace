@@ -7,15 +7,15 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Wexample\SymfonyHelpers\Controller\AbstractController;
-use Wexample\SymfonyHelpers\Entity\Interfaces\UserEntityInterface;
 use Wexample\SymfonyWorkspace\Entity\WorkspaceLayout;
+use Wexample\SymfonyWorkspace\Security\WorkspaceArrangeVoter;
 use Wexample\SymfonyWorkspace\Service\WorkspaceLayoutService;
 
 /**
  * Where a workspace keeps how it was cut, for everyone who opens the page —
  * and the arrangements it keeps of one page, made, chosen and renamed. Only
- * a signed-in account writes here: a visitor's board keeps it in the
- * visitor's own state instead.
+ * who may arrange it writes here (WorkspaceArrangeVoter): anyone else's board
+ * keeps it in their own state instead.
  */
 #[Route(path: '_workspace/layout/', name: 'workspace_layout_')]
 final class WorkspaceLayoutController extends AbstractController
@@ -95,15 +95,13 @@ final class WorkspaceLayoutController extends AbstractController
     }
 
     /**
-     * What every route asks first: an account, the token, a payload that is
+     * What every route asks first: the right to arrange it, the token, a payload that is
      * an object of a reasonable size.
      */
     private function handle(Request $request, callable $then): Response
     {
-        $user = $this->getUser();
-
-        if (! $user instanceof UserEntityInterface) {
-            return new JsonResponse(['error' => 'Only a signed-in account arranges it.'], Response::HTTP_FORBIDDEN);
+        if (! $this->isGranted(WorkspaceArrangeVoter::ATTRIBUTE)) {
+            return new JsonResponse(['error' => 'Not allowed to arrange it.'], Response::HTTP_FORBIDDEN);
         }
 
         if (! $this->isCsrfTokenValid(self::CSRF_TOKEN_ID, $request->headers->get('X-CSRF-Token'))) {

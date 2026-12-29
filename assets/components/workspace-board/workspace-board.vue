@@ -53,7 +53,7 @@ export const WORKSPACE_ACTION_OPEN_WINDOW = 'workspace:open-window';
 // A screen the reader composes: zones cut and sized as in a zone-tiling, each
 // showing a widget chosen among those the page offers (WorkspaceWidgetInterface
 // on the server, handed as `widgets`), the arrangement kept for everyone who
-// opens the page — or in the visitor's own state without an account. A page
+// opens the page — or in the reader's own state where they may not arrange it. A page
 // keeps several, named, chosen and made from the start of the board's bar.
 //
 // The widgets speak to each other through the board (`workspace.emit(type,
@@ -181,8 +181,8 @@ export default {
     },
     // What its widgets keep of the record it is about, whatever the
     // arrangement — a chart's view and drawings —, by the name each keeps it
-    // under (WorkspaceSubjectState); where it is kept, for a signed-in
-    // account. A visitor's is kept in their ui state.
+    // under (WorkspaceSubjectState); where it is kept, for who may
+    // arrange the board. Anyone else's is kept in their ui state.
     states: {
       type: Object,
       default: () => ({})
@@ -744,7 +744,7 @@ export default {
       }, SAVE_DELAY_MS);
     },
 
-    // Kept for everyone where an account is signed in, in the visitor's
+    // Kept for everyone where the reader may arrange the page, in their own
     // state otherwise. A failed save loses nothing on screen.
     async save() {
       if (!this.saveUrl) {

@@ -7,13 +7,13 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Wexample\SymfonyHelpers\Controller\AbstractController;
-use Wexample\SymfonyHelpers\Entity\Interfaces\UserEntityInterface;
+use Wexample\SymfonyWorkspace\Security\WorkspaceArrangeVoter;
 use Wexample\SymfonyWorkspace\Service\WorkspaceSubjectStateService;
 
 /**
  * What a widget keeps of the record its board is about
- * (WorkspaceSubjectState): kept as the arrangements are, by a signed-in
- * account, with the board's token.
+ * (WorkspaceSubjectState): kept as the arrangements are, by who may
+ * arrange it (WorkspaceArrangeVoter), with the board's token.
  */
 #[Route(path: '_workspace/subject-state/', name: 'workspace_subject_state_')]
 final class WorkspaceSubjectStateController extends AbstractController
@@ -29,8 +29,8 @@ final class WorkspaceSubjectStateController extends AbstractController
     #[Route(path: self::ROUTE_SAVE, name: self::ROUTE_SAVE, methods: ['POST'])]
     public function save(Request $request, WorkspaceSubjectStateService $states): Response
     {
-        if (! $this->getUser() instanceof UserEntityInterface) {
-            return new JsonResponse(['error' => 'Only a signed-in account keeps it.'], Response::HTTP_FORBIDDEN);
+        if (! $this->isGranted(WorkspaceArrangeVoter::ATTRIBUTE)) {
+            return new JsonResponse(['error' => 'Not allowed to keep it.'], Response::HTTP_FORBIDDEN);
         }
 
         if (! $this->isCsrfTokenValid(WorkspaceLayoutController::CSRF_TOKEN_ID, $request->headers->get('X-CSRF-Token'))) {

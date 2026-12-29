@@ -8,9 +8,9 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
-use Wexample\SymfonyHelpers\Entity\Interfaces\UserEntityInterface;
 use Wexample\SymfonyWorkspace\Controller\WorkspaceLayoutController;
 use Wexample\SymfonyWorkspace\Controller\WorkspaceSubjectStateController;
+use Wexample\SymfonyWorkspace\Security\WorkspaceArrangeVoter;
 use Wexample\SymfonyWorkspace\Service\WorkspaceLayoutService;
 use Wexample\SymfonyWorkspace\Service\WorkspaceSubjectStateService;
 use Wexample\SymfonyWorkspace\Service\WorkspaceWidgetRegistry;
@@ -66,7 +66,7 @@ class WorkspaceExtension extends AbstractExtension
     /**
      * The props of a board: its key, what it is about, the widgets it offers,
      * the arrangement chosen last — or the page's `layout` —, and where to
-     * keep it when an account is signed in.
+     * keep it for whoever may (`arrange_role`).
      */
     public function workspaceBoard(string $layoutKey, array $options = []): array
     {
@@ -77,12 +77,12 @@ class WorkspaceExtension extends AbstractExtension
         $layoutSubject = $options['layoutSubject'] ?? $subject;
         $subjectType = $layoutSubject['entityName'] ?? null;
         $subjectId = isset($layoutSubject['id']) ? (string) $layoutSubject['id'] : null;
-        $signedIn = $this->security->getUser() instanceof UserEntityInterface;
+        $mayArrange = $this->security->isGranted(WorkspaceArrangeVoter::ATTRIBUTE);
         $current = $this->layoutService->findCurrent($layoutKey, $subjectType, $subjectId);
         // What its widgets' states are kept under, when it is not the
         // subject: a record's lineage, its versions sharing one view.
         $stateSubject = $options['stateSubject'] ?? $subject;
-        $keepsStates = $signedIn && isset($stateSubject['entityName'], $stateSubject['id']);
+        $keepsStates = $mayArrange && isset($stateSubject['entityName'], $stateSubject['id']);
 
         return [
             'layoutKey' => $layoutKey,
@@ -98,7 +98,7 @@ class WorkspaceExtension extends AbstractExtension
             'layout' => $current?->getTree() ?? ($options['layout'] ?? null),
             // The page's own arrangement, what a new one starts from.
             'defaultLayout' => $options['layout'] ?? null,
-            'saveUrl' => $signedIn
+            'saveUrl' => $mayArrange
                 ? $this->urlGenerator->generate('workspace_layout_'.WorkspaceLayoutController::ROUTE_SAVE)
                 : null,
             // The arrangements the page keeps — the one shown among them —,
@@ -108,9 +108,9 @@ class WorkspaceExtension extends AbstractExtension
             // The density the board reads at, whatever the page's (`density`:
             // fat, default, slim); the page's when none is said.
             'density' => $options['density'] ?? null,
-            'layouts' => $signedIn ? $this->layoutService->describeAll($layoutKey, $subjectType, $subjectId) : [],
+            'layouts' => $mayArrange ? $this->layoutService->describeAll($layoutKey, $subjectType, $subjectId) : [],
             'layoutId' => $current ? (string) $current->getId() : null,
-            'layoutUrls' => $signedIn ? [
+            'layoutUrls' => $mayArrange ? [
                 'create' => $this->urlGenerator->generate('workspace_layout_'.WorkspaceLayoutController::ROUTE_CREATE),
                 'select' => $this->urlGenerator->generate('workspace_layout_'.WorkspaceLayoutController::ROUTE_SELECT),
                 'rename' => $this->urlGenerator->generate('workspace_layout_'.WorkspaceLayoutController::ROUTE_RENAME),
@@ -124,7 +124,7 @@ class WorkspaceExtension extends AbstractExtension
             'stateUrl' => $keepsStates
                 ? $this->urlGenerator->generate('workspace_subject_state_'.WorkspaceSubjectStateController::ROUTE_SAVE)
                 : null,
-            'saveToken' => $signedIn
+            'saveToken' => $mayArrange
                 ? $this->csrfTokenManager->getToken(WorkspaceLayoutController::CSRF_TOKEN_ID)->getValue()
                 : null,
             'flush' => $options['flush'] ?? false,
