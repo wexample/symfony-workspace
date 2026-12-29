@@ -5,7 +5,7 @@ services:
         public: false
 
     Wexample\SymfonyWorkspace\:
-        resource: '../../{Repository,Security,Service,Twig}'
+        resource: '../../{Repository,Service,Twig}'
 
     Wexample\SymfonyWorkspace\Controller\:
         resource: '../../Controller/*'

@@ -53,8 +53,8 @@ export const WORKSPACE_ACTION_OPEN_WINDOW = 'workspace:open-window';
 // A screen the reader composes: zones cut and sized as in a zone-tiling, each
 // showing a widget chosen among those the page offers (WorkspaceWidgetInterface
 // on the server, handed as `widgets`), the arrangement kept for everyone who
-// opens the page — or in the reader's own state where they may not arrange it. A page
-// keeps several, named, chosen and made from the start of the board's bar.
+// opens the page — or in the reader's own state where the page is not
+// `editable`. A page keeps several, named, chosen and made from the start of the board's bar.
 //
 // The widgets speak to each other through the board (`workspace.emit(type,
 // detail)`, `workspace.on(type, listener)`), and to the rest of the page: each
@@ -181,13 +181,17 @@ export default {
     },
     // What its widgets keep of the record it is about, whatever the
     // arrangement — a chart's view and drawings —, by the name each keeps it
-    // under (WorkspaceSubjectState); where it is kept, for who may
-    // arrange the board. Anyone else's is kept in their ui state.
+    // under (WorkspaceSubjectState); where it is kept, and the
+    // token for it, on an `editable` page. The reader's ui state otherwise.
     states: {
       type: Object,
       default: () => ({})
     },
     stateUrl: {
+      type: String,
+      default: null
+    },
+    stateToken: {
       type: String,
       default: null
     },
@@ -456,7 +460,7 @@ export default {
         method: 'POST',
         // Sent even as the page is left, as far as the browser carries it.
         keepalive: body.length < 60000,
-        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': this.saveToken ?? '' },
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': this.stateToken ?? '' },
         body
       }).catch(() => {
         // Kept on screen; the next change tries again.
@@ -744,7 +748,7 @@ export default {
       }, SAVE_DELAY_MS);
     },
 
-    // Kept for everyone where the reader may arrange the page, in their own
+    // Kept for everyone where the page is `editable`, in the reader's own
     // state otherwise. A failed save loses nothing on screen.
     async save() {
       if (!this.saveUrl) {
@@ -833,7 +837,7 @@ export default {
       }
 
       await this.saveNow();
-      this.showLayout(await this.postLayout(this.layoutUrls.select, { id }));
+      this.showLayout(await this.postLayout(this.layoutUrls.select, { ...this.layoutScope(), id }));
     },
 
     runAction(action) {
@@ -877,7 +881,11 @@ export default {
         await this.save();
       }
 
-      this.knowLayout(await this.postLayout(this.layoutUrls.rename, { id: this.currentLayoutId, name: value }));
+      this.knowLayout(await this.postLayout(this.layoutUrls.rename, {
+        ...this.layoutScope(),
+        id: this.currentLayoutId,
+        name: value
+      }));
     },
 
     // Told to the widgets listening, then to the page; taken by none of

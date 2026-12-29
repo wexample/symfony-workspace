@@ -8,14 +8,14 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Wexample\SymfonyHelpers\Controller\AbstractController;
 use Wexample\SymfonyWorkspace\Entity\WorkspaceLayout;
-use Wexample\SymfonyWorkspace\Security\WorkspaceArrangeVoter;
 use Wexample\SymfonyWorkspace\Service\WorkspaceLayoutService;
 
 /**
  * Where a workspace keeps how it was cut, for everyone who opens the page —
- * and the arrangements it keeps of one page, made, chosen and renamed. Only
- * who may arrange it writes here (WorkspaceArrangeVoter): anyone else's board
- * keeps it in their own state instead.
+ * and the arrangements it keeps of one page, made, chosen and renamed. Who
+ * may is the page's to say (`editable` of `workspace_board()`): it hands its
+ * reader the token of its own arrangements, and the token is all that is asked
+ * here.
  */
 #[Route(path: '_workspace/layout/', name: 'workspace_layout_')]
 final class WorkspaceLayoutController extends AbstractController
@@ -28,8 +28,6 @@ final class WorkspaceLayoutController extends AbstractController
 
     final public const string ROUTE_RENAME = 'rename';
 
-    final public const string CSRF_TOKEN_ID = 'workspace_layout';
-
     // An arrangement is a tree of a few dozen zones; past this, it is not one.
     private const int TREE_LENGTH_MAX = 65536;
 
@@ -40,7 +38,7 @@ final class WorkspaceLayoutController extends AbstractController
     public function save(Request $request, WorkspaceLayoutService $layoutService): Response
     {
         return $this->handle($request, function (array $payload) use ($layoutService): Response {
-            if (! is_string($payload['layoutKey'] ?? null) || ! is_array($payload['tree'] ?? null)) {
+            if (! is_array($payload['tree'] ?? null)) {
                 return $this->invalid();
             }
 
@@ -59,7 +57,7 @@ final class WorkspaceLayoutController extends AbstractController
     public function create(Request $request, WorkspaceLayoutService $layoutService): Response
     {
         return $this->handle($request, function (array $payload) use ($layoutService): Response {
-            if (! is_string($payload['layoutKey'] ?? null) || ! is_array($payload['tree'] ?? null)) {
+            if (! is_array($payload['tree'] ?? null)) {
                 return $this->invalid();
             }
 
@@ -78,7 +76,12 @@ final class WorkspaceLayoutController extends AbstractController
     public function select(Request $request, WorkspaceLayoutService $layoutService): Response
     {
         return $this->handle($request, function (array $payload) use ($layoutService): Response {
-            $layout = is_string($payload['id'] ?? null) ? $layoutService->select($payload['id']) : null;
+            $layout = is_string($payload['id'] ?? null) ? $layoutService->select(
+                id: $payload['id'],
+                layoutKey: $payload['layoutKey'],
+                subjectType: $this->subjectType($payload),
+                subjectId: $this->subjectId($payload),
+            ) : null;
 
             return $layout ? $this->answer($layout) : $this->notFound();
         });
@@ -88,30 +91,42 @@ final class WorkspaceLayoutController extends AbstractController
     public function rename(Request $request, WorkspaceLayoutService $layoutService): Response
     {
         return $this->handle($request, function (array $payload) use ($layoutService): Response {
-            $layout = is_string($payload['id'] ?? null) ? $layoutService->rename($payload['id'], $this->name($payload)) : null;
+            $layout = is_string($payload['id'] ?? null) ? $layoutService->rename(
+                id: $payload['id'],
+                name: $this->name($payload),
+                layoutKey: $payload['layoutKey'],
+                subjectType: $this->subjectType($payload),
+                subjectId: $this->subjectId($payload),
+            ) : null;
 
             return $layout ? $this->answer($layout) : $this->notFound();
         });
     }
 
     /**
-     * What every route asks first: the right to arrange it, the token, a payload that is
-     * an object of a reasonable size.
+     * What every route asks first: a payload that is an object of a reasonable
+     * size, naming the page's arrangements, and the token of those.
      */
     private function handle(Request $request, callable $then): Response
     {
-        if (! $this->isGranted(WorkspaceArrangeVoter::ATTRIBUTE)) {
-            return new JsonResponse(['error' => 'Not allowed to arrange it.'], Response::HTTP_FORBIDDEN);
-        }
-
-        if (! $this->isCsrfTokenValid(self::CSRF_TOKEN_ID, $request->headers->get('X-CSRF-Token'))) {
-            return new JsonResponse(['error' => 'Invalid token.'], Response::HTTP_FORBIDDEN);
-        }
-
         $content = $request->getContent();
         $payload = strlen($content) <= self::TREE_LENGTH_MAX ? json_decode($content, true) : null;
 
-        return is_array($payload) ? $then($payload) : $this->invalid();
+        if (! is_array($payload) || ! is_string($payload['layoutKey'] ?? null)) {
+            return $this->invalid();
+        }
+
+        $tokenId = WorkspaceLayoutService::tokenId(
+            $payload['layoutKey'],
+            $this->subjectType($payload),
+            $this->subjectId($payload),
+        );
+
+        if (! $this->isCsrfTokenValid($tokenId, $request->headers->get('X-CSRF-Token'))) {
+            return new JsonResponse(['error' => 'Invalid token.'], Response::HTTP_FORBIDDEN);
+        }
+
+        return $then($payload);
     }
 
     private function answer(WorkspaceLayout $layout): JsonResponse

@@ -2,7 +2,6 @@
 
 namespace Wexample\SymfonyWorkspace\Twig;
 
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
@@ -10,7 +9,6 @@ use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 use Wexample\SymfonyWorkspace\Controller\WorkspaceLayoutController;
 use Wexample\SymfonyWorkspace\Controller\WorkspaceSubjectStateController;
-use Wexample\SymfonyWorkspace\Security\WorkspaceArrangeVoter;
 use Wexample\SymfonyWorkspace\Service\WorkspaceLayoutService;
 use Wexample\SymfonyWorkspace\Service\WorkspaceSubjectStateService;
 use Wexample\SymfonyWorkspace\Service\WorkspaceWidgetRegistry;
@@ -26,6 +24,11 @@ use Wexample\SymfonyWorkspace\Service\WorkspaceWidgetRegistry;
  * subject — `{ entityName: 'scenario_lineage', id: scenario.lineage }`: one
  * arrangement for every version of a record. `stateSubject` does the same
  * for what its widgets keep of it — a chart's view, its drawings.
+ *
+ * `editable` lets whoever reads the page change its arrangements for everyone:
+ * the page's to say, the application knowing who it opens it to. Off, each
+ * keeps their own to themselves. What allows it is a token made for this
+ * page's arrangements alone, the only thing the server asks for.
  *
  * `density` sets the board at a density of its own — `slim` in a page read
  * at the default —: everything it holds, its bar and its widgets, spends
@@ -49,7 +52,6 @@ class WorkspaceExtension extends AbstractExtension
         private readonly WorkspaceWidgetRegistry $widgetRegistry,
         private readonly WorkspaceLayoutService $layoutService,
         private readonly WorkspaceSubjectStateService $subjectStates,
-        private readonly Security $security,
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly CsrfTokenManagerInterface $csrfTokenManager,
     ) {
@@ -66,7 +68,7 @@ class WorkspaceExtension extends AbstractExtension
     /**
      * The props of a board: its key, what it is about, the widgets it offers,
      * the arrangement chosen last — or the page's `layout` —, and where to
-     * keep it for whoever may (`arrange_role`).
+     * keep it for everyone (`editable`).
      */
     public function workspaceBoard(string $layoutKey, array $options = []): array
     {
@@ -77,12 +79,12 @@ class WorkspaceExtension extends AbstractExtension
         $layoutSubject = $options['layoutSubject'] ?? $subject;
         $subjectType = $layoutSubject['entityName'] ?? null;
         $subjectId = isset($layoutSubject['id']) ? (string) $layoutSubject['id'] : null;
-        $mayArrange = $this->security->isGranted(WorkspaceArrangeVoter::ATTRIBUTE);
+        $editable = ($options['editable'] ?? false) === true;
         $current = $this->layoutService->findCurrent($layoutKey, $subjectType, $subjectId);
         // What its widgets' states are kept under, when it is not the
         // subject: a record's lineage, its versions sharing one view.
         $stateSubject = $options['stateSubject'] ?? $subject;
-        $keepsStates = $mayArrange && isset($stateSubject['entityName'], $stateSubject['id']);
+        $keepsStates = $editable && isset($stateSubject['entityName'], $stateSubject['id']);
 
         return [
             'layoutKey' => $layoutKey,
@@ -98,7 +100,7 @@ class WorkspaceExtension extends AbstractExtension
             'layout' => $current?->getTree() ?? ($options['layout'] ?? null),
             // The page's own arrangement, what a new one starts from.
             'defaultLayout' => $options['layout'] ?? null,
-            'saveUrl' => $mayArrange
+            'saveUrl' => $editable
                 ? $this->urlGenerator->generate('workspace_layout_'.WorkspaceLayoutController::ROUTE_SAVE)
                 : null,
             // The arrangements the page keeps — the one shown among them —,
@@ -108,9 +110,9 @@ class WorkspaceExtension extends AbstractExtension
             // The density the board reads at, whatever the page's (`density`:
             // fat, default, slim); the page's when none is said.
             'density' => $options['density'] ?? null,
-            'layouts' => $mayArrange ? $this->layoutService->describeAll($layoutKey, $subjectType, $subjectId) : [],
+            'layouts' => $editable ? $this->layoutService->describeAll($layoutKey, $subjectType, $subjectId) : [],
             'layoutId' => $current ? (string) $current->getId() : null,
-            'layoutUrls' => $mayArrange ? [
+            'layoutUrls' => $editable ? [
                 'create' => $this->urlGenerator->generate('workspace_layout_'.WorkspaceLayoutController::ROUTE_CREATE),
                 'select' => $this->urlGenerator->generate('workspace_layout_'.WorkspaceLayoutController::ROUTE_SELECT),
                 'rename' => $this->urlGenerator->generate('workspace_layout_'.WorkspaceLayoutController::ROUTE_RENAME),
@@ -124,8 +126,16 @@ class WorkspaceExtension extends AbstractExtension
             'stateUrl' => $keepsStates
                 ? $this->urlGenerator->generate('workspace_subject_state_'.WorkspaceSubjectStateController::ROUTE_SAVE)
                 : null,
-            'saveToken' => $mayArrange
-                ? $this->csrfTokenManager->getToken(WorkspaceLayoutController::CSRF_TOKEN_ID)->getValue()
+            // What lets this page, and no other, keep each of them.
+            'saveToken' => $editable
+                ? $this->csrfTokenManager->getToken(
+                    WorkspaceLayoutService::tokenId($layoutKey, $subjectType, $subjectId)
+                )->getValue()
+                : null,
+            'stateToken' => $keepsStates
+                ? $this->csrfTokenManager->getToken(
+                    WorkspaceSubjectStateService::tokenId($stateSubject['entityName'], (string) $stateSubject['id'])
+                )->getValue()
                 : null,
             'flush' => $options['flush'] ?? false,
             // Whether whoever reads the board may change its widgets'

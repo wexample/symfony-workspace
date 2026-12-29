@@ -18,6 +18,12 @@ class WorkspaceSubjectStateService
     ) {
     }
 
+    /** The token a page keeping the states of this record is handed: its alone. */
+    public static function tokenId(string $subjectType, string $subjectId): string
+    {
+        return 'workspace_subject_state.'.hash('sha256', json_encode([$subjectType, $subjectId]));
+    }
+
     /**
      * Every state kept of a record, by its name: what a board hands its
      * widgets.

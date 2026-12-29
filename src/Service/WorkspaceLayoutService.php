@@ -19,6 +19,12 @@ class WorkspaceLayoutService
     ) {
     }
 
+    /** The token a page editing these arrangements is handed: theirs alone. */
+    public static function tokenId(string $layoutKey, ?string $subjectType, ?string $subjectId): string
+    {
+        return 'workspace_layout.'.hash('sha256', json_encode([$layoutKey, $subjectType, $subjectId]));
+    }
+
     /** The arrangement a page opens on: the one chosen last. */
     public function findTree(
         string $layoutKey,
@@ -102,10 +108,10 @@ class WorkspaceLayoutService
         return $layout;
     }
 
-    /** One of the arrangements chosen: the page opens on it from now on. */
-    public function select(string $id): ?WorkspaceLayout
+    /** One of the page's arrangements chosen: it opens on it from now on. */
+    public function select(string $id, string $layoutKey, ?string $subjectType, ?string $subjectId): ?WorkspaceLayout
     {
-        $layout = $this->find($id);
+        $layout = $this->findOfPage($id, $layoutKey, $subjectType, $subjectId);
 
         if ($layout) {
             $this->markSelected($layout);
@@ -115,9 +121,14 @@ class WorkspaceLayoutService
         return $layout;
     }
 
-    public function rename(string $id, ?string $name): ?WorkspaceLayout
-    {
-        $layout = $this->find($id)?->setName($name);
+    public function rename(
+        string $id,
+        ?string $name,
+        string $layoutKey,
+        ?string $subjectType,
+        ?string $subjectId,
+    ): ?WorkspaceLayout {
+        $layout = $this->findOfPage($id, $layoutKey, $subjectType, $subjectId)?->setName($name);
         $this->entityManager->flush();
 
         return $layout;

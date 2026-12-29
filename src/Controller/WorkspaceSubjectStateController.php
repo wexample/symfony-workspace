@@ -7,13 +7,12 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Wexample\SymfonyHelpers\Controller\AbstractController;
-use Wexample\SymfonyWorkspace\Security\WorkspaceArrangeVoter;
 use Wexample\SymfonyWorkspace\Service\WorkspaceSubjectStateService;
 
 /**
  * What a widget keeps of the record its board is about
- * (WorkspaceSubjectState): kept as the arrangements are, by who may
- * arrange it (WorkspaceArrangeVoter), with the board's token.
+ * (WorkspaceSubjectState): kept as the arrangements are, from a page
+ * that is `editable`, with the token it was handed for that record.
  */
 #[Route(path: '_workspace/subject-state/', name: 'workspace_subject_state_')]
 final class WorkspaceSubjectStateController extends AbstractController
@@ -29,14 +28,6 @@ final class WorkspaceSubjectStateController extends AbstractController
     #[Route(path: self::ROUTE_SAVE, name: self::ROUTE_SAVE, methods: ['POST'])]
     public function save(Request $request, WorkspaceSubjectStateService $states): Response
     {
-        if (! $this->isGranted(WorkspaceArrangeVoter::ATTRIBUTE)) {
-            return new JsonResponse(['error' => 'Not allowed to keep it.'], Response::HTTP_FORBIDDEN);
-        }
-
-        if (! $this->isCsrfTokenValid(WorkspaceLayoutController::CSRF_TOKEN_ID, $request->headers->get('X-CSRF-Token'))) {
-            return new JsonResponse(['error' => 'Invalid token.'], Response::HTTP_FORBIDDEN);
-        }
-
         $content = $request->getContent();
         $payload = strlen($content) <= self::CONTENT_LENGTH_MAX ? json_decode($content, true) : null;
         $payload = is_array($payload) ? $payload : [];
@@ -49,6 +40,12 @@ final class WorkspaceSubjectStateController extends AbstractController
             || ! array_key_exists('value', $payload)
         ) {
             return new JsonResponse(['error' => 'Invalid state.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $tokenId = WorkspaceSubjectStateService::tokenId($type, (string) $id);
+
+        if (! $this->isCsrfTokenValid($tokenId, $request->headers->get('X-CSRF-Token'))) {
+            return new JsonResponse(['error' => 'Invalid token.'], Response::HTTP_FORBIDDEN);
         }
 
         $states->save($type, (string) $id, $key, $payload['value']);
