@@ -1,6 +1,6 @@
 # symfony-workspace
 
-Version: 6.0.2
+Version: 7.0.0
 
 Screens of regions side by side, and the selection they share
 
