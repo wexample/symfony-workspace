@@ -10,7 +10,8 @@ namespace Wexample\SymfonyWorkspace\Interface;
  * The vue receives `config` (what this zone keeps of it), `subject` (the
  * record the zone, or a section above it, is about, `{ entityName, id }`) and
  * `workspace` (the board: `emit(type, detail)`, `on(type, listener)`,
- * `updateConfig(zoneId, config)`), `context` (what the page hands every
+ * `updateConfig(zoneId, config)`, `onRemove({ warning, removed })` for one
+ * holding something that must end with it), `context` (what the page hands every
  * widget: addresses, ids), `scope` (what the board's bar holds — a record
  * chosen once for all its widgets), `zone-id` and `alone` (shown by itself —
  * a zone in its own window, a widget opened in a panel —, no other zone

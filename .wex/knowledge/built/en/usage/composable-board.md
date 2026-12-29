@@ -8,6 +8,8 @@ A widget is a service implementing `WorkspaceWidgetInterface` — any bundle shi
 
 A widget that cannot show its content yet, or at all, says so as every widget does: `<workspace-widget-state>` (`components/workspace-widget-state`, its vue required): `loading` — the design system's spinner at a size of its scale, `label` naming it, in the middle of the widget, its frame kept —, else `message` — nothing to show, a failure — as the design system's empty.
 
+A widget holding something outside the page — a process, a session — lets go of it when it is removed, and only then: `workspace.onRemove({ warning, removed })` → off. It is removed when its zone is closed, another widget is taken in its place, or the arrangement is deleted; a page left or another arrangement shown only unmounts it. `warning()` says what is lost with it, asked first (nothing returned, nothing asked), `removed()` ends it. Both optional.
+
 ## The page
 
 ```twig

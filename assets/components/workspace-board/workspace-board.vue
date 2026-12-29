@@ -351,6 +351,8 @@ export default {
     // The zone each listener speaks for, when a zone's widget took it.
     this.listenerZones = new WeakMap();
     this.zoneApis = new Map();
+    // What each zone's widget has to do once removed for good (`onRemove`).
+    this.removals = new Map();
     // The event this board was opened on, for the first to listen for it.
     this.openedEvent = this.opened?.type ? { type: this.opened.type, detail: this.opened.detail } : null;
     this.definitions = {};
@@ -661,10 +663,49 @@ export default {
     },
 
     // A widget taken for a zone, by its name.
-    pick(zone, name) {
-      if (name && name !== zone.widget) {
+    async pick(zone, name) {
+      if (name && name !== zone.widget && await this.removeWidgets([zone])) {
         this.updateZone(zone.id, { widget: name, config: {} });
       }
+    },
+
+    // Widgets about to go for good — their zone closed, another one taken in
+    // their place —: what would be lost with them asked first, then each told.
+    // Whether they may go.
+    async removeWidgets(zones) {
+      const removals = this.removalsOf(zones);
+
+      if (!(await this.confirmRemoval(removals))) {
+        return false;
+      }
+
+      removals.forEach((removal) => removal.removed?.());
+
+      return true;
+    },
+
+    removalsOf(zones) {
+      return zones.flatMap((zone) => [...(this.removals.get(zone.id) ?? [])]);
+    },
+
+    // One question for all of them, the same warning said once, after the
+    // caller's own (`message`); nothing to say, nothing asked.
+    async confirmRemoval(removals, message = null, accept = null) {
+      const messages = new Set([message, ...removals.map((removal) => removal.warning?.())].filter(Boolean));
+
+      if (!messages.size) {
+        return true;
+      }
+
+      const question = document.createElement('span');
+
+      question.dataset.confirmMessage = [...messages].join(' ');
+
+      if (accept) {
+        question.dataset.confirmAccept = accept;
+      }
+
+      return confirmAskFor(this.app, question);
     },
 
     // A zone's bar while the board is arranged: its widget opened apart
@@ -874,14 +915,12 @@ export default {
     // left, or the page's own.
     async deleteLayout() {
       const id = this.currentLayoutId;
-      const question = document.createElement('span');
-
-      question.dataset.confirmMessage = this.t('layouts.delete_confirm', {
+      const removals = this.removalsOf(this.tree ? this.agentZones() : []);
+      const message = this.t('layouts.delete_confirm', {
         '%name%': this.layoutLabel(this.layoutList.find((layout) => layout.id === id) ?? {})
       });
-      question.dataset.confirmAccept = this.t('layouts.delete');
 
-      if (!(await confirmAskFor(this.app, question))) {
+      if (!(await this.confirmRemoval(removals, message, this.t('layouts.delete')))) {
         return;
       }
 
@@ -891,6 +930,7 @@ export default {
 
       const { current } = await this.postLayout(this.layoutUrls.delete, { ...this.layoutScope(), id });
 
+      removals.forEach((removal) => removal.removed?.());
       this.layoutList = this.layoutList.filter((layout) => layout.id !== id);
       this.currentLayoutId = null;
       this.showLayout(current ?? { tree: this.defaultLayout });
@@ -998,17 +1038,33 @@ export default {
       }));
     },
 
-    // The board's words for the widget of one zone: what it listens to is
-    // known as that zone's.
+    // The board's words for the widget of one zone: what it listens to, and
+    // what it does once removed, is known as that zone's.
     apiFor(zoneId) {
       if (!this.zoneApis.has(zoneId)) {
         this.zoneApis.set(zoneId, Object.freeze({
           ...this.api,
-          on: (type, listener) => this.on(type, listener, zoneId)
+          on: (type, listener) => this.on(type, listener, zoneId),
+          onRemove: (removal) => this.onRemove(zoneId, removal)
         }));
       }
 
       return this.zoneApis.get(zoneId);
+    },
+
+    // A widget holding something outside the page — a process, a session —:
+    // `{ warning, removed }`, both optional. `warning()` says what is lost with
+    // it, or nothing; `removed()` lets go of it. Only when it goes for good:
+    // not when the page is left, another arrangement shown or the zone moved,
+    // where the widget is only unmounted. Returns what forgets it.
+    onRemove(zoneId, removal) {
+      if (!this.removals.has(zoneId)) {
+        this.removals.set(zoneId, new Set());
+      }
+
+      this.removals.get(zoneId).add(removal);
+
+      return () => this.removals.get(zoneId)?.delete(removal);
     },
 
     // Returns what stops listening; a widget calls it as it goes. The event

@@ -243,6 +243,7 @@
                 :zone-label="zoneLabel"
                 :zone-sizing="zoneSizing"
                 :editing="editing"
+                :before-close="(zone) => removeWidgets([zone])"
                 @update:model-value="onTreeChange"
         >
             <template #zone="{ zone }">
