@@ -98,13 +98,13 @@ class WorkspaceExtension extends AbstractExtension
             // handed `values`, `subject`, `context` and `workspace`.
             'toolbar' => $this->widgetRegistry->describeToolbar($options['toolbar'] ?? null),
             'layout' => $current?->getTree() ?? ($options['layout'] ?? null),
-            // The page's own arrangement, what a new one starts from.
+            // The page's own arrangement, shown again once none is kept.
             'defaultLayout' => $options['layout'] ?? null,
             'saveUrl' => $editable
                 ? $this->urlGenerator->generate('workspace_layout_'.WorkspaceLayoutController::ROUTE_SAVE)
                 : null,
             // The arrangements the page keeps — the one shown among them —,
-            // and where they are made, chosen and renamed; none offered when
+            // and where they are made, chosen, renamed and deleted; none offered when
             // the page wants one alone (`arrangements: false`).
             'arrangements' => $options['arrangements'] ?? true,
             // The density the board reads at, whatever the page's (`density`:
@@ -116,6 +116,7 @@ class WorkspaceExtension extends AbstractExtension
                 'create' => $this->urlGenerator->generate('workspace_layout_'.WorkspaceLayoutController::ROUTE_CREATE),
                 'select' => $this->urlGenerator->generate('workspace_layout_'.WorkspaceLayoutController::ROUTE_SELECT),
                 'rename' => $this->urlGenerator->generate('workspace_layout_'.WorkspaceLayoutController::ROUTE_RENAME),
+                'delete' => $this->urlGenerator->generate('workspace_layout_'.WorkspaceLayoutController::ROUTE_DELETE),
             ] : null,
             // What its widgets keep of the record it is about, whatever the
             // arrangement — a chart's view and drawings —, by name, and

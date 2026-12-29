@@ -65,8 +65,9 @@ class WorkspaceLayoutService
     }
 
     /**
-     * Into the arrangement named (`id`) when it is one of the page's, into
-     * its current one else — made the first time.
+     * Into the arrangement named (`id`) — none when the page no longer has
+     * it, deleted from another window —, or without one into its current
+     * one, made the first time.
      */
     public function saveTree(
         string $layoutKey,
@@ -74,9 +75,14 @@ class WorkspaceLayoutService
         ?string $subjectType = null,
         ?string $subjectId = null,
         ?string $id = null,
-    ): WorkspaceLayout {
-        $layout = ($id ? $this->findOfPage($id, $layoutKey, $subjectType, $subjectId) : null)
-            ?? $this->repository->findCurrent($layoutKey, $subjectType, $subjectId);
+    ): ?WorkspaceLayout {
+        $layout = $id
+            ? $this->findOfPage($id, $layoutKey, $subjectType, $subjectId)
+            : $this->repository->findCurrent($layoutKey, $subjectType, $subjectId);
+
+        if (! $layout && $id) {
+            return null;
+        }
 
         if (! $layout) {
             $layout = (new WorkspaceLayout($layoutKey))->setSubject($subjectType, $subjectId);
@@ -132,6 +138,21 @@ class WorkspaceLayoutService
         $this->entityManager->flush();
 
         return $layout;
+    }
+
+    /** One of the page's arrangements deleted: whether it was there. */
+    public function delete(string $id, string $layoutKey, ?string $subjectType, ?string $subjectId): bool
+    {
+        $layout = $this->findOfPage($id, $layoutKey, $subjectType, $subjectId);
+
+        if (! $layout) {
+            return false;
+        }
+
+        $this->entityManager->remove($layout);
+        $this->entityManager->flush();
+
+        return true;
     }
 
     // The one chosen, the others of the page no longer.

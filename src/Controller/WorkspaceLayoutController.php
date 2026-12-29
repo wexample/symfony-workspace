@@ -12,10 +12,10 @@ use Wexample\SymfonyWorkspace\Service\WorkspaceLayoutService;
 
 /**
  * Where a workspace keeps how it was cut, for everyone who opens the page —
- * and the arrangements it keeps of one page, made, chosen and renamed. Who
- * may is the page's to say (`editable` of `workspace_board()`): it hands its
- * reader the token of its own arrangements, and the token is all that is asked
- * here.
+ * and the arrangements it keeps of one page, made, chosen, renamed and
+ * deleted. Who may is the page's to say (`editable` of `workspace_board()`): it
+ * hands its reader the token of its own arrangements, and the token is all that
+ * is asked here.
  */
 #[Route(path: '_workspace/layout/', name: 'workspace_layout_')]
 final class WorkspaceLayoutController extends AbstractController
@@ -27,6 +27,8 @@ final class WorkspaceLayoutController extends AbstractController
     final public const string ROUTE_SELECT = 'select';
 
     final public const string ROUTE_RENAME = 'rename';
+
+    final public const string ROUTE_DELETE = 'delete';
 
     // An arrangement is a tree of a few dozen zones; past this, it is not one.
     private const int TREE_LENGTH_MAX = 65536;
@@ -42,13 +44,15 @@ final class WorkspaceLayoutController extends AbstractController
                 return $this->invalid();
             }
 
-            return $this->answer($layoutService->saveTree(
+            $layout = $layoutService->saveTree(
                 layoutKey: $payload['layoutKey'],
                 tree: $payload['tree'],
                 subjectType: $this->subjectType($payload),
                 subjectId: $this->subjectId($payload),
                 id: is_string($payload['id'] ?? null) ? $payload['id'] : null,
-            ));
+            );
+
+            return $layout ? $this->answer($layout) : $this->notFound();
         });
     }
 
@@ -103,6 +107,27 @@ final class WorkspaceLayoutController extends AbstractController
         });
     }
 
+    /** One of the page's arrangements deleted: answered with the one it opens on now (`current`), if any is left. */
+    #[Route(path: self::ROUTE_DELETE, name: self::ROUTE_DELETE, methods: ['POST'])]
+    public function delete(Request $request, WorkspaceLayoutService $layoutService): Response
+    {
+        return $this->handle($request, function (array $payload) use ($layoutService): Response {
+            $page = [
+                'layoutKey' => $payload['layoutKey'],
+                'subjectType' => $this->subjectType($payload),
+                'subjectId' => $this->subjectId($payload),
+            ];
+
+            if (! is_string($payload['id'] ?? null) || ! $layoutService->delete($payload['id'], ...$page)) {
+                return $this->notFound();
+            }
+
+            $current = $layoutService->findCurrent(...$page);
+
+            return new JsonResponse(['current' => $current ? $this->describe($current) : null]);
+        });
+    }
+
     /**
      * What every route asks first: a payload that is an object of a reasonable
      * size, naming the page's arrangements, and the token of those.
@@ -131,7 +156,12 @@ final class WorkspaceLayoutController extends AbstractController
 
     private function answer(WorkspaceLayout $layout): JsonResponse
     {
-        return new JsonResponse(WorkspaceLayoutService::describe($layout) + ['tree' => $layout->getTree()]);
+        return new JsonResponse($this->describe($layout));
+    }
+
+    private function describe(WorkspaceLayout $layout): array
+    {
+        return WorkspaceLayoutService::describe($layout) + ['tree' => $layout->getTree()];
     }
 
     private function invalid(): JsonResponse

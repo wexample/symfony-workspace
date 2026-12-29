@@ -9,6 +9,7 @@ import ZoneHeadActions from '@wexample/symfony-design-system/components/zone-hea
 import { flash } from '@wexample/symfony-design-system/js/Helper/FlashHelper';
 import { layoutChromeHide } from '@wexample/symfony-design-system/js/Helper/LayoutChromeHelper';
 import { loadIntoTarget, TARGET_PANEL } from '@wexample/symfony-design-system/js/Helper/TargetHelper';
+import { confirmAskFor } from '@wexample/symfony-design-system/js/Helper/ConfirmHelper';
 import { actionItemRun } from '@wexample/symfony-design-system/js/Helper/ActionItemHelper';
 import { promiseAllSettledWithin, promiseIsLike } from '@wexample/js-helpers/Helper/Promise';
 import DsButton from '@wexample/symfony-design-system/components/button/button.vue';
@@ -145,7 +146,7 @@ export default {
       type: Object,
       default: null
     },
-    // The page's own arrangement, what a new one starts from.
+    // The page's own arrangement, shown again once none is kept.
     defaultLayout: {
       type: Object,
       default: null
@@ -162,7 +163,8 @@ export default {
     },
     // The arrangements the page keeps, `[{ id, name }]`, the
     // one shown (`layoutId`, none before the first is kept), and where they
-    // are made, chosen and renamed (`{ create, select, rename }`).
+    // are made, chosen, renamed and deleted (`{ create, select, rename,
+    // delete }`).
     layouts: {
       type: Array,
       default: () => []
@@ -280,7 +282,11 @@ export default {
     layoutMenuItems() {
       return [
         { value: 'create', label: this.t('layouts.create'), icon: 'ph:bold/plus' },
-        { value: 'rename', label: this.t('layouts.rename'), icon: 'ph:bold/pencil-simple' }
+        { value: 'rename', label: this.t('layouts.rename'), icon: 'ph:bold/pencil-simple' },
+        // The page's own, never kept, has nothing to delete.
+        ...(this.currentLayoutId
+          ? [{ value: 'delete', label: this.t('layouts.delete'), icon: 'ph:bold/trash' }]
+          : [])
       ];
     },
 
@@ -852,25 +858,64 @@ export default {
     },
 
     onLayoutMenu(item) {
+      if (item.value === 'delete') {
+        this.deleteLayout();
+
+        return;
+      }
+
       const current = this.layoutList.find((layout) => layout.id === this.currentLayoutId);
 
       this.naming = { mode: item.value, value: item.value === 'rename' ? (current?.name ?? '') : '' };
       this.$nextTick(() => this.$refs.namingInput?.focus());
     },
 
-    // A new arrangement, from the page's own, or the one shown renamed —
-    // kept first when it never was.
+    // The one shown, asked first; then the one the server chose among those
+    // left, or the page's own.
+    async deleteLayout() {
+      const id = this.currentLayoutId;
+      const question = document.createElement('span');
+
+      question.dataset.confirmMessage = this.t('layouts.delete_confirm', {
+        '%name%': this.layoutLabel(this.layoutList.find((layout) => layout.id === id) ?? {})
+      });
+      question.dataset.confirmAccept = this.t('layouts.delete');
+
+      if (!(await confirmAskFor(this.app, question))) {
+        return;
+      }
+
+      // What was still to be kept of it goes with it.
+      window.clearTimeout(this.saveTimer);
+      this.saveTimer = null;
+
+      const { current } = await this.postLayout(this.layoutUrls.delete, { ...this.layoutScope(), id });
+
+      this.layoutList = this.layoutList.filter((layout) => layout.id !== id);
+      this.currentLayoutId = null;
+      this.showLayout(current ?? { tree: this.defaultLayout });
+    },
+
+    // A new arrangement, empty, or the one shown renamed; the one shown is
+    // kept first when it never was, so that it stays in the list.
     async submitNaming() {
       const { mode, value } = this.naming;
 
       this.naming = null;
 
       if (mode === 'create') {
-        await this.saveNow();
+        if (this.currentLayoutId) {
+          await this.saveNow();
+        } else {
+          window.clearTimeout(this.saveTimer);
+          this.saveTimer = null;
+          await this.save();
+        }
+
         this.showLayout(await this.postLayout(this.layoutUrls.create, {
           ...this.layoutScope(),
           name: value,
-          tree: { tree: this.defaultLayout ?? this.tree, values: this.values }
+          tree: { tree: null, values: {} }
         }));
 
         return;

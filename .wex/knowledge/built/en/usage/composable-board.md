@@ -39,7 +39,7 @@ Widgets speak through the board. Every event is told on the board's element as `
 
 `WorkspaceLayout` (`workspace_layout`): `layoutKey`, `subjectType`/`subjectId`, `owner` (an account, or none: offered to everyone), the `tree` and its `treeVersion`. The board saves a settled change (`POST _workspace/layout/save`, with the page's token) where the page is `editable`; elsewhere each reader's arrangement is kept in their ui state (`ui.workspace.layout.<key>[.<entity>.<id>]`: the `ui.` keys are the ones handed to the browser). An application installing the bundle migrates the table.
 
-Who may is the page's to say, the application knowing who it opens it to: `editable: true` of `workspace_board()`, off by default. The bar's select of arrangements — made, chosen, renamed — comes with it.
+Who may is the page's to say, the application knowing who it opens it to: `editable: true` of `workspace_board()`, off by default. The bar's select of arrangements — made, chosen, renamed, deleted — comes with it. A new one is empty, whatever the page's `layout`; the last one deleted, the board shows the page's `layout` again.
 
 ```twig
 workspace_board('project-dashboard', { subject: subject, editable: is_granted('EDIT', project) })

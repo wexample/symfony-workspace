@@ -24,6 +24,8 @@ en:
     actions: "Workspace actions"
     create: "New workspace"
     rename: "Rename"
+    delete: "Delete"
+    delete_confirm: "Delete “%name%”? This cannot be undone."
     name: "Workspace name"
     save: "Save"
 
@@ -53,6 +55,8 @@ fr:
     actions: "Actions de l’espace de travail"
     create: "Nouvel espace de travail"
     rename: "Renommer"
+    delete: "Supprimer"
+    delete_confirm: "Supprimer « %name% » ? C’est définitif."
     name: "Nom de l’espace de travail"
     save: "Enregistrer"
 
@@ -79,6 +83,8 @@ zh:
     actions: "工作区操作"
     create: "新建工作区"
     rename: "重命名"
+    delete: "删除"
+    delete_confirm: "删除“%name%”？此操作无法撤销。"
     name: "工作区名称"
     save: "保存"
 
@@ -105,6 +111,8 @@ ar:
     actions: "إجراءات مساحة العمل"
     create: "مساحة عمل جديدة"
     rename: "إعادة تسمية"
+    delete: "حذف"
+    delete_confirm: "حذف «%name%»؟ لا يمكن التراجع عن ذلك."
     name: "اسم مساحة العمل"
     save: "حفظ"
 
@@ -131,6 +139,8 @@ hi:
     actions: "कार्यक्षेत्र क्रियाएँ"
     create: "नया कार्यक्षेत्र"
     rename: "नाम बदलें"
+    delete: "हटाएँ"
+    delete_confirm: "“%name%” हटाएँ? इसे वापस नहीं लाया जा सकता।"
     name: "कार्यक्षेत्र का नाम"
     save: "सहेजें"
 
@@ -157,6 +167,8 @@ he:
     actions: "פעולות סביבת העבודה"
     create: "סביבת עבודה חדשה"
     rename: "שינוי שם"
+    delete: "מחיקה"
+    delete_confirm: "למחוק את „%name%”? לא ניתן לבטל פעולה זו."
     name: "שם סביבת העבודה"
     save: "שמירה"
 
@@ -183,6 +195,8 @@ fa:
     actions: "عملیات فضای کار"
     create: "فضای کار جدید"
     rename: "تغییر نام"
+    delete: "حذف"
+    delete_confirm: "«%name%» حذف شود؟ این کار برگشت‌پذیر نیست."
     name: "نام فضای کار"
     save: "ذخیره"
 
@@ -209,6 +223,8 @@ ur:
     actions: "ورک اسپیس کی کارروائیاں"
     create: "نیا ورک اسپیس"
     rename: "نام تبدیل کریں"
+    delete: "حذف کریں"
+    delete_confirm: "“%name%” حذف کریں؟ یہ واپس نہیں ہو سکتا۔"
     name: "ورک اسپیس کا نام"
     save: "محفوظ کریں"
 
@@ -235,6 +251,8 @@ ja:
     actions: "ワークスペースの操作"
     create: "新しいワークスペース"
     rename: "名前を変更"
+    delete: "削除"
+    delete_confirm: "「%name%」を削除しますか？元に戻すことはできません。"
     name: "ワークスペース名"
     save: "保存"
 
@@ -261,6 +279,8 @@ ko:
     actions: "작업 공간 작업"
     create: "새 작업 공간"
     rename: "이름 바꾸기"
+    delete: "삭제"
+    delete_confirm: "“%name%”을(를) 삭제할까요? 되돌릴 수 없습니다."
     name: "작업 공간 이름"
     save: "저장"
 
@@ -287,6 +307,8 @@ bn:
     actions: "ওয়ার্কস্পেসের কাজ"
     create: "নতুন ওয়ার্কস্পেস"
     rename: "নাম বদলান"
+    delete: "মুছুন"
+    delete_confirm: "“%name%” মুছবেন? এটি আর ফেরানো যাবে না।"
     name: "ওয়ার্কস্পেসের নাম"
     save: "সংরক্ষণ"
 
@@ -313,6 +335,8 @@ th:
     actions: "การทำงานของพื้นที่ทำงาน"
     create: "พื้นที่ทำงานใหม่"
     rename: "เปลี่ยนชื่อ"
+    delete: "ลบ"
+    delete_confirm: "ลบ “%name%” หรือไม่ ไม่สามารถย้อนกลับได้"
     name: "ชื่อพื้นที่ทำงาน"
     save: "บันทึก"
 
@@ -339,6 +363,8 @@ de:
     actions: "Aktionen des Arbeitsbereichs"
     create: "Neuer Arbeitsbereich"
     rename: "Umbenennen"
+    delete: "Löschen"
+    delete_confirm: "„%name%“ löschen? Das kann nicht rückgängig gemacht werden."
     name: "Name des Arbeitsbereichs"
     save: "Speichern"
 
@@ -365,6 +391,8 @@ fi:
     actions: "Työtilan toiminnot"
     create: "Uusi työtila"
     rename: "Nimeä uudelleen"
+    delete: "Poista"
+    delete_confirm: "Poistetaanko ”%name%”? Tätä ei voi kumota."
     name: "Työtilan nimi"
     save: "Tallenna"
 
@@ -391,6 +419,8 @@ ru:
     actions: "Действия с рабочей областью"
     create: "Новая рабочая область"
     rename: "Переименовать"
+    delete: "Удалить"
+    delete_confirm: "Удалить «%name%»? Это действие необратимо."
     name: "Название рабочей области"
     save: "Сохранить"
 
@@ -417,6 +447,8 @@ pl:
     actions: "Działania obszaru roboczego"
     create: "Nowy obszar roboczy"
     rename: "Zmień nazwę"
+    delete: "Usuń"
+    delete_confirm: "Usunąć „%name%”? Tego nie można cofnąć."
     name: "Nazwa obszaru roboczego"
     save: "Zapisz"
 
@@ -443,6 +475,8 @@ es:
     actions: "Acciones del espacio de trabajo"
     create: "Nuevo espacio de trabajo"
     rename: "Renombrar"
+    delete: "Eliminar"
+    delete_confirm: "¿Eliminar «%name%»? Esta acción no se puede deshacer."
     name: "Nombre del espacio de trabajo"
     save: "Guardar"
 
@@ -469,6 +503,8 @@ it:
     actions: "Azioni dell’area di lavoro"
     create: "Nuova area di lavoro"
     rename: "Rinomina"
+    delete: "Elimina"
+    delete_confirm: "Eliminare «%name%»? L’operazione non può essere annullata."
     name: "Nome dell’area di lavoro"
     save: "Salva"
 
@@ -495,6 +531,8 @@ pt_BR:
     actions: "Ações do espaço de trabalho"
     create: "Novo espaço de trabalho"
     rename: "Renomear"
+    delete: "Excluir"
+    delete_confirm: "Excluir “%name%”? Isso não pode ser desfeito."
     name: "Nome do espaço de trabalho"
     save: "Salvar"
 
@@ -521,6 +559,8 @@ tr:
     actions: "Çalışma alanı işlemleri"
     create: "Yeni çalışma alanı"
     rename: "Yeniden adlandır"
+    delete: "Sil"
+    delete_confirm: "“%name%” silinsin mi? Bu işlem geri alınamaz."
     name: "Çalışma alanı adı"
     save: "Kaydet"
 
@@ -547,6 +587,8 @@ vi:
     actions: "Thao tác không gian làm việc"
     create: "Không gian làm việc mới"
     rename: "Đổi tên"
+    delete: "Xóa"
+    delete_confirm: "Xóa “%name%”? Không thể hoàn tác."
     name: "Tên không gian làm việc"
     save: "Lưu"
 
@@ -573,6 +615,8 @@ id:
     actions: "Tindakan ruang kerja"
     create: "Ruang kerja baru"
     rename: "Ganti nama"
+    delete: "Hapus"
+    delete_confirm: "Hapus “%name%”? Tindakan ini tidak dapat dibatalkan."
     name: "Nama ruang kerja"
     save: "Simpan"
 
@@ -599,5 +643,7 @@ nl:
     actions: "Acties van de werkruimte"
     create: "Nieuwe werkruimte"
     rename: "Hernoemen"
+    delete: "Verwijderen"
+    delete_confirm: "„%name%” verwijderen? Dit kan niet ongedaan worden gemaakt."
     name: "Naam van de werkruimte"
     save: "Opslaan"
