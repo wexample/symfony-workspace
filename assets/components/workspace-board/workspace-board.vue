@@ -133,6 +133,12 @@ export default {
       type: String,
       default: null
     },
+    // The title of the window while the arrangement shown has a name, which
+    // stands for `%name%`; the page's own when it has none, or when left null.
+    windowTitle: {
+      type: String,
+      default: null
+    },
     // [{ name, label, description, icon, view, sizing, settingsForm }]:
     // `sizing`, how a widget sizes its zone itself
     // (WorkspaceWidgetSizingInterface); `settingsForm`, the form of its own
@@ -260,6 +266,8 @@ export default {
       settingsOpen: {},
       layoutList: [...this.layouts],
       currentLayoutId: this.layoutId,
+      // The window's title as the page gave it.
+      pageTitle: document.title,
       // An arrangement being named in the bar: `{ mode: 'create'|'rename', value }`.
       naming: null,
       // The widgets' vues are loaded with the page, after the board may have
@@ -288,6 +296,10 @@ export default {
           ? [{ value: 'delete', label: this.t('layouts.delete'), icon: 'ph:bold/trash' }]
           : [])
       ];
+    },
+
+    currentLayoutName() {
+      return this.layoutList.find((layout) => layout.id === this.currentLayoutId)?.name || null;
     },
 
     // Arranging the board, then the page's own actions.
@@ -376,6 +388,17 @@ export default {
       state: (key) => this.subjectState(key),
       saveState: (key, value) => this.saveSubjectState(key, value)
     });
+  },
+
+  watch: {
+    currentLayoutName: {
+      immediate: true,
+      handler(name) {
+        if (this.windowTitle) {
+          document.title = name ? this.windowTitle.replace('%name%', () => name) : this.pageTitle;
+        }
+      }
+    }
   },
 
   mounted() {

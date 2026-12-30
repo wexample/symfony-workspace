@@ -107,6 +107,9 @@ class WorkspaceExtension extends AbstractExtension
             // and where they are made, chosen, renamed and deleted; none offered when
             // the page wants one alone (`arrangements: false`).
             'arrangements' => $options['arrangements'] ?? true,
+            // The title of the window while the arrangement shown has a name,
+            // `%name%` standing for it: tabs open on several are told apart.
+            'windowTitle' => $options['windowTitle'] ?? null,
             // The density the board reads at, whatever the page's (`density`:
             // fat, default, slim); the page's when none is said.
             'density' => $options['density'] ?? null,
