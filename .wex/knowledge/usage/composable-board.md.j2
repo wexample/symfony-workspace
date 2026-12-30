@@ -47,7 +47,9 @@ Who may is the page's to say, the application knowing who it opens it to: `edita
 workspace_board('project-dashboard', { subject: subject, editable: is_granted('EDIT', project) })
 ```{% endraw %}
 
-The bundle asks for no account and no role: an `editable` page hands its reader a token made for its own arrangements (`WorkspaceLayoutService::tokenId()`), which opens those and no other page's.
+The bundle asks for no account and no role: an `editable` page hands its reader a token made for its own arrangements (`WorkspaceLayoutService::tokenId()`), which opens those and no other page's. It is signed (`WorkspaceTokenService`), not kept in the session, which a page left open outlives; it is worth something for thirty days, to the account it was made for alone (nobody, where the reader was signed in as nobody).
+
+What could not be kept is said at the foot of the board, and tried again every five seconds until it is: until then it is on screen alone, and a page reloaded loses it.
 
 ## What a widget keeps of the record
 

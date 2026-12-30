@@ -8,6 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Wexample\SymfonyHelpers\Controller\AbstractController;
 use Wexample\SymfonyWorkspace\Service\WorkspaceSubjectStateService;
+use Wexample\SymfonyWorkspace\Service\WorkspaceTokenService;
 
 /**
  * What a widget keeps of the record its board is about
@@ -26,7 +27,7 @@ final class WorkspaceSubjectStateController extends AbstractController
 
     /** `{ subjectType, subjectId, key, value }`; a `value` of null forgets it. */
     #[Route(path: self::ROUTE_SAVE, name: self::ROUTE_SAVE, methods: ['POST'])]
-    public function save(Request $request, WorkspaceSubjectStateService $states): Response
+    public function save(Request $request, WorkspaceSubjectStateService $states, WorkspaceTokenService $tokens): Response
     {
         $content = $request->getContent();
         $payload = strlen($content) <= self::CONTENT_LENGTH_MAX ? json_decode($content, true) : null;
@@ -43,8 +44,10 @@ final class WorkspaceSubjectStateController extends AbstractController
         }
 
         $tokenId = WorkspaceSubjectStateService::tokenId($type, (string) $id);
+        $token = $request->headers->get('X-CSRF-Token');
 
-        if (! $this->isCsrfTokenValid($tokenId, $request->headers->get('X-CSRF-Token'))) {
+        // The session's one is that of a page opened before those were signed.
+        if (! $tokens->isValid($tokenId, $token) && ! $this->isCsrfTokenValid($tokenId, $token)) {
             return new JsonResponse(['error' => 'Invalid token.'], Response::HTTP_FORBIDDEN);
         }
 

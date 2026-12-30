@@ -4,13 +4,13 @@ namespace Wexample\SymfonyWorkspace\Twig;
 
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 use Wexample\SymfonyWorkspace\Controller\WorkspaceLayoutController;
 use Wexample\SymfonyWorkspace\Controller\WorkspaceSubjectStateController;
 use Wexample\SymfonyWorkspace\Service\WorkspaceLayoutService;
 use Wexample\SymfonyWorkspace\Service\WorkspaceSubjectStateService;
+use Wexample\SymfonyWorkspace\Service\WorkspaceTokenService;
 use Wexample\SymfonyWorkspace\Service\WorkspaceWidgetRegistry;
 
 /**
@@ -53,7 +53,7 @@ class WorkspaceExtension extends AbstractExtension
         private readonly WorkspaceLayoutService $layoutService,
         private readonly WorkspaceSubjectStateService $subjectStates,
         private readonly UrlGeneratorInterface $urlGenerator,
-        private readonly CsrfTokenManagerInterface $csrfTokenManager,
+        private readonly WorkspaceTokenService $tokens,
     ) {
     }
 
@@ -132,14 +132,12 @@ class WorkspaceExtension extends AbstractExtension
                 : null,
             // What lets this page, and no other, keep each of them.
             'saveToken' => $editable
-                ? $this->csrfTokenManager->getToken(
-                    WorkspaceLayoutService::tokenId($layoutKey, $subjectType, $subjectId)
-                )->getValue()
+                ? $this->tokens->issue(WorkspaceLayoutService::tokenId($layoutKey, $subjectType, $subjectId))
                 : null,
             'stateToken' => $keepsStates
-                ? $this->csrfTokenManager->getToken(
+                ? $this->tokens->issue(
                     WorkspaceSubjectStateService::tokenId($stateSubject['entityName'], (string) $stateSubject['id'])
-                )->getValue()
+                )
                 : null,
             'flush' => $options['flush'] ?? false,
             // Whether whoever reads the board may change its widgets'

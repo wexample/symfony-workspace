@@ -1,4 +1,5 @@
 en:
+  unkept: "Your last changes to this workspace are not saved: reloading the page would lose them. Trying again…"
   chrome:
     hide: "Hide the page's header and footer"
     show: "Show the page's header and footer"
@@ -30,6 +31,7 @@ en:
     save: "Save"
 
 fr:
+  unkept: "Vos derniers changements dans cet espace de travail ne sont pas enregistrés : recharger la page les perdrait. Nouvel essai…"
   chrome:
     hide: "Masquer l'en-tête et le pied de page"
     show: "Afficher l'en-tête et le pied de page"

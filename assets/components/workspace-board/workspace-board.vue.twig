@@ -257,5 +257,7 @@
                 </div>
             </template>
         </zone-tiling>
+        {#- What is on screen and nowhere else: only while it is. -#}
+        <div v-if="unkept.length" class="status-bar workspace-board--unkept" role="alert">[[ t('unkept') ]]</div>
     </div>
 {%- endblock -%}

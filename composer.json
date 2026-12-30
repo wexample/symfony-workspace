@@ -8,6 +8,11 @@
       "Wexample\\SymfonyWorkspace\\": "src/"
     }
   },
+  "autoload-dev": {
+    "psr-4": {
+      "Wexample\\SymfonyWorkspace\\Tests\\": "tests/"
+    }
+  },
   "description": "Screens of regions side by side, and the selection they share",
   "authors": [
     {

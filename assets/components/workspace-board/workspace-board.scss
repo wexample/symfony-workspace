@@ -7,6 +7,8 @@
 @use '@wexample/symfony-design-system/css/shapes/toolbar';
 @use '@wexample/symfony-design-system/css/shapes/action-icon';
 @use '@wexample/symfony-design-system/css/shapes/empty';
+@use '@wexample/symfony-design-system/css/shapes/status-bar';
+@use '@wexample/symfony-design-system/css/mixins/feedback';
 @use '@wexample/symfony-design-system/components/choice-list/choice-list';
 
 // Its bar over its zones, a toolbar standing against them: no room between.
@@ -120,4 +122,12 @@
 .workspace-board--layouts,
 .workspace-board--naming {
   width: min(16rem, 100%);
+}
+
+// What was changed is not kept: said where a board says nothing otherwise.
+.workspace-board--unkept {
+  @include feedback.feedback-warning;
+  flex: none;
+  color: var(--feedback-color);
+  background: var(--feedback-bg);
 }

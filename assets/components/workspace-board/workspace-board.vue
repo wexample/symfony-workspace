@@ -21,6 +21,9 @@ const PICKER_FILTER_FROM = 8;
 // change, not one per pixel.
 const SAVE_DELAY_MS = 600;
 
+// How long before what could not be kept is tried again.
+const SAVE_RETRY_MS = 5000;
+
 // How long an event is waited for once taken, while the widgets that took it
 // finish what it asked of them — a slot to load.
 const WORKSPACE_TAKEN_TIMEOUT_MS = 8000;
@@ -270,6 +273,9 @@ export default {
       pageTitle: document.title,
       // An arrangement being named in the bar: `{ mode: 'create'|'rename', value }`.
       naming: null,
+      // What could not be kept, tried again until it is: the arrangement,
+      // or what a widget keeps of the record, by its name.
+      unkept: [],
       // The widgets' vues are loaded with the page, after the board may have
       // drawn: they are looked for once the app says everything is in.
       widgetsReady: false,
@@ -373,6 +379,7 @@ export default {
     // keeping of each under way: a widget mounted again reads its own last.
     this.subjectStates = { ...(this.states ?? {}) };
     this.stateTimers = new Map();
+    this.retryTimers = new Map();
     // What a widget is handed to speak through: the board's words, not the
     // board itself.
     this.api = Object.freeze({
@@ -425,6 +432,8 @@ export default {
     document.removeEventListener(WORKSPACE_EVENT, this.onOtherBoardEvent);
     this.app.services.liveUpdates?.disconnectOwner(this);
     window.clearTimeout(this.saveTimer);
+    this.isLeft = true;
+    this.retryTimers.forEach((timer) => window.clearTimeout(timer));
     // What was said and not kept yet, kept now: the page is left.
     [...this.stateTimers.keys()].forEach((key) => this.keepSubjectState(key));
   },
@@ -493,9 +502,21 @@ export default {
         keepalive: body.length < 60000,
         headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': this.stateToken ?? '' },
         body
-      }).catch(() => {
-        // Kept on screen; the next change tries again.
-      });
+      })
+        .then((response) => response.ok, () => false)
+        .then((ok) => this.tellKept(`state:${key}`, ok, () => this.keepSubjectState(key)));
+    },
+
+    // Whether `what` was kept: said while it is not, and tried again.
+    tellKept(what, kept, retry) {
+      window.clearTimeout(this.retryTimers.get(what));
+      this.retryTimers.delete(what);
+      this.unkept = this.unkept.filter((item) => item !== what);
+
+      if (!kept && !this.isLeft) {
+        this.unkept.push(what);
+        this.retryTimers.set(what, window.setTimeout(retry, SAVE_RETRY_MS));
+      }
     },
 
     subjectStateKey(key) {
@@ -819,7 +840,8 @@ export default {
     },
 
     // Kept for everyone where the page is `editable`, in the reader's own
-    // state otherwise. A failed save loses nothing on screen.
+    // state otherwise. A failed save loses nothing on screen, and is told: the
+    // page reloaded would.
     async save() {
       if (!this.saveUrl) {
         uiStateSet(this.app, this.stateKey(), { tree: this.tree, values: this.values });
@@ -835,8 +857,9 @@ export default {
         });
 
         this.knowLayout(layout);
+        this.tellKept('layout', true);
       } catch {
-        // Kept on screen; the next change tries again.
+        this.tellKept('layout', false, () => this.save());
       }
     },
 
