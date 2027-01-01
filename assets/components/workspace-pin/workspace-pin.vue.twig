@@ -1,0 +1,22 @@
+{%- extends '@WexampleSymfonyDesignSystemBundle/components/_abstract/vue/vue.vue.twig' -%}
+
+{%- block vue_config -%}
+    {{ parent() }}
+    {{ trans_js(render_pass, 'WexampleSymfonyWorkspaceBundle.components.workspace-pin.workspace-pin::*') }}
+{%- endblock -%}
+
+{%- block vue_require -%}
+    {{- vue_require(render_pass, '@WexampleSymfonyDesignSystemBundle/components/button') -}}
+{%- endblock -%}
+
+{%- block vue_body -%}
+    <ds-button
+            v-if="!alone"
+            icon-only
+            shape="action"
+            icon="ph:bold/push-pin"
+            :label="label"
+            :pressed="pinned"
+            @click="toggle"
+    ></ds-button>
+{%- endblock -%}

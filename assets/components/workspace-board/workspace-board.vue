@@ -13,6 +13,7 @@ import { confirmAskFor } from '@wexample/symfony-design-system/js/Helper/Confirm
 import { actionItemRun } from '@wexample/symfony-design-system/js/Helper/ActionItemHelper';
 import { promiseAllSettledWithin, promiseIsLike } from '@wexample/js-helpers/Helper/Promise';
 import DsButton from '@wexample/symfony-design-system/components/button/button.vue';
+import { zoneSortNearest } from '../../js/Helper/ZoneHelper';
 
 // From how many widgets the choice of one is narrowed by typing.
 const PICKER_FILTER_FROM = 8;
@@ -77,7 +78,9 @@ export const WORKSPACE_ACTION_OPEN_WINDOW = 'workspace:open-window';
 //
 // A listener returns `true` when it shows what the event names — a slot's
 // editor, the slot —; a widget only following it, or pinned to something
-// else, returns nothing. An event told with `{ open: true }` that no zone
+// else, returns nothing. Told with `{ nearest: true }`, it is for one of them
+// alone: asked one after the other, the nearest zone first, until one takes
+// it. An event told with `{ open: true }` that no zone
 // takes opens the widget offered that is opened by it (`opens`, WorkspaceWidgetOpeningInterface) in a panel: the same page,
 // the widget alone under the board's bar (`opened`), handed the event as its
 // zone would have heard it, kept with nothing. Told with `{ apart: true }` —
@@ -1022,8 +1025,9 @@ export default {
     // Told to the widgets listening, then to the page; taken by none of
     // them and told to `open`, the widget opened by it in a panel. Whether a
     // widget took it — once those that took it have done what it asked of
-    // them (`tell`), or have been waited for long enough.
-    async emit(type, detail, { open = false, apart = false } = {}) {
+    // them (`tell`), or have been waited for long enough. `from`, the zone
+    // telling it.
+    async emit(type, detail, { open = false, apart = false, nearest = false } = {}, from = null) {
       // Wanted apart: the widget opened by it, whatever the zones show.
       if (apart && this.widgets.some((item) => (item.opens ?? []).includes(type))) {
         this.openPanel(type, detail);
@@ -1031,11 +1035,11 @@ export default {
         return true;
       }
 
-      const { taken, pending } = this.tell(type, detail);
+      const { taken, pending } = this.tell(type, detail, nearest, from);
 
       this.$el?.dispatchEvent(new CustomEvent(WORKSPACE_EVENT, {
         bubbles: true,
-        detail: { layoutKey: this.layoutKey, type, detail }
+        detail: { layoutKey: this.layoutKey, type, detail, nearest }
       }));
 
       if (open && !taken) {
@@ -1050,12 +1054,15 @@ export default {
     // Told to the widgets listening: taken when one of them shows it —
     // answering `true`, or a promise kept once it has done what it was told,
     // a slot loaded —, the zones that did flashed. Whether one took it, and
-    // what is still being done.
-    tell(type, detail) {
+    // what is still being done. For the nearest alone (`nearest`), nobody is
+    // asked past the first to take it.
+    tell(type, detail, nearest = false, from = null) {
       const zones = [];
       const pending = [];
 
-      (this.listeners.get(type) ?? []).forEach((listener) => {
+      const listeners = [...(this.listeners.get(type) ?? [])];
+
+      for (const listener of nearest ? this.sortNearest(listeners, from) : listeners) {
         const answer = listener(detail);
 
         if (answer === true || promiseIsLike(answer)) {
@@ -1065,11 +1072,28 @@ export default {
         if (promiseIsLike(answer)) {
           pending.push(answer);
         }
-      });
+
+        if (nearest && zones.length) {
+          break;
+        }
+      }
 
       this.flashZones(zones.filter(Boolean));
 
       return { taken: zones.length > 0, pending };
+    },
+
+    // By how near their zones are to the one telling, as they are on screen;
+    // as they came when none is: the page speaking, a zone alone.
+    sortNearest(listeners, from) {
+      const boxOf = (zoneId) => (zoneId ? this.zoneElement(zoneId)?.getBoundingClientRect() ?? null : null);
+      const box = boxOf(from);
+
+      return box ? zoneSortNearest(listeners, box, (listener) => boxOf(this.listenerZones.get(listener))) : listeners;
+    },
+
+    zoneElement(id) {
+      return this.$el?.querySelector(`[data-zone-id="${CSS.escape(id)}"]`);
     },
 
     // Once they have drawn what they took: a zone of the board, not one
@@ -1080,7 +1104,7 @@ export default {
       }
 
       this.$nextTick(() => zoneIds.forEach((id) => {
-        flash(this.$el?.querySelector(`[data-zone-id="${CSS.escape(id)}"]`));
+        flash(this.zoneElement(id));
       }));
     },
 
@@ -1090,6 +1114,7 @@ export default {
       if (!this.zoneApis.has(zoneId)) {
         this.zoneApis.set(zoneId, Object.freeze({
           ...this.api,
+          emit: (type, detail, options) => this.emit(type, detail, options, zoneId),
           on: (type, listener) => this.on(type, listener, zoneId),
           onRemove: (removal) => this.onRemove(zoneId, removal)
         }));
@@ -1160,7 +1185,7 @@ export default {
         return;
       }
 
-      this.tell(event.detail.type, event.detail.detail);
+      this.tell(event.detail.type, event.detail.detail, event.detail.nearest);
     },
 
     onPageEmit(event) {
